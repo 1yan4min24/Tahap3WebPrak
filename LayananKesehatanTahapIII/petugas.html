@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petugas Kesehatan — Layanan Kesehatan</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css?v=20261120c">
+<style>
+  .info-row{display:flex; align-items:flex-start; gap:12px; padding:11px 0; border-bottom:1px dashed #e2e8f0;}
+  .info-row:last-child{border-bottom:none;}
+  .info-icon{width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .info-label{font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:#94a3b8;}
+  .info-value{font-size:13px; font-weight:800; color:#0f172a; margin-top:2px; word-break:break-all;}
+  #sidebar-profil-trigger{cursor:pointer; border-radius:10px; padding:6px; transition:background .15s;}
+  #sidebar-profil-trigger:hover{background:rgba(255,255,255,.08);}
+</style>
+</head>
+<body class="text-teal-900 min-h-screen" style="background:var(--bg);">
+<div class="flex h-screen overflow-hidden">
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="w-64 text-white flex flex-col shrink-0" style="background:var(--sidebar-bg); overflow-y:auto;">
+    <div class="p-4 border-b border-teal-600">
+      <h1 class="text-xl font-extrabold flex items-center gap-2">
+        <img src="assets/img/logo.png?v=20261120c" alt="Logo Layanan Kesehatan" class="logo-img-sm" style="height:36px;">
+        Layanan Kesehatan
+      </h1>
+      <p class="text-teal-200 text-sm font-semibold mt-1">Petugas Kesehatan</p>
+      <p class="text-teal-300 text-xs">Mengelola permintaan &amp; klasifikasi</p>
+    </div>
+    <nav class="flex-1 py-4 px-2">
+      <a class="sidebar-link active flex items-center gap-3 px-4 py-3 rounded-lg mb-1 cursor-pointer" data-page="dashboard">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Dashboard
+      </a>
+      <a class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg mb-1 cursor-pointer" data-page="permintaan">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Kelola Data Permintaan
+      </a>
+      <a class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg mb-1 cursor-pointer" data-page="kelengkapan">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Periksa Kelengkapan Admin
+      </a>
+      <a class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg mb-1 cursor-pointer" data-page="klasifikasi">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        Jalankan Klasifikasi
+      </a>
+      <a class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg mb-1 cursor-pointer" data-page="validasi">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Tinjau &amp; Validasi Hasil
+      </a>
+      <a class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg mb-1 cursor-pointer" data-page="update">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        Update Status Permintaan
+      </a>
+      <a class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg mb-1 cursor-pointer" data-page="riwayat">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Riwayat Klasifikasi
+      </a>
+    </nav>
+    <div class="p-4 border-t border-teal-600">
+      <div id="sidebar-profil-trigger" class="flex items-center gap-3" title="Klik untuk lihat profil">
+        <div id="sidebar-avatar" class="w-9 h-9 rounded-full bg-teal-200 text-teal-800 font-extrabold flex items-center justify-center">P</div>
+        <div>
+          <p id="sidebar-footer-nama" class="font-bold text-sm">dr. Ratna</p>
+          <p class="text-teal-200 text-xs">Petugas Kesehatan</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="flex-1 overflow-auto p-6">
+    <!-- ===== DASHBOARD ===== -->
+    <section id="page-dashboard" class="section active">
+      <h2 class="text-2xl font-extrabold mb-6">Dashboard</h2>
+      <p class="text-gray-600 mb-6">Ringkasan antrian permintaan pelayanan yang masuk hari ini</p>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="card"><p class="text-sm text-gray-500 font-semibold">Antrian Masuk</p><p id="stat-antrian" class="text-3xl font-extrabold" style="color:var(--accent);">0</p></div>
+        <div class="card"><p class="text-sm text-gray-500 font-semibold">Menunggu Diproses</p><p id="stat-menunggu" class="text-3xl font-extrabold text-amber-500">0</p></div>
+        <div class="card"><p class="text-sm text-gray-500 font-semibold">Sudah Diklasifikasi</p><p id="stat-klasifikasi" class="text-3xl font-extrabold text-green-600">0</p></div>
+        <div class="card"><p class="text-sm text-gray-500 font-semibold">Selesai Dilayani</p><p id="stat-selesai" class="text-3xl font-extrabold text-gray-600">0</p></div>
+      </div>
+      <div class="card mb-4">
+        <label class="block font-bold text-sm mb-2 text-gray-700 flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          Filter Berdasarkan Spesialis Dokter
+        </label>
+        <select id="filter-spesialis-dashboard" class="input-field max-w-sm" data-filter="tabel-dashboard">
+          <option value="semua">Semua Spesialis</option>
+          <option value="bedah">Bedah Umum</option><option value="gigi">Kesehatan Gigi &amp; Mulut</option>
+          <option value="dalam">Penyakit Dalam</option><option value="anak">Kesehatan Anak</option>
+          <option value="kulit">Kulit &amp; Kelamin</option><option value="jantung">Jantung &amp; Pembuluh Darah</option>
+          <option value="saraf">Saraf</option><option value="mata">Mata</option>
+          <option value="tulang">Tulang &amp; Persendian</option><option value="jiwa">Kesehatan Jiwa</option>
+          <option value="obgyn">Kandungan &amp; Kebidanan</option><option value="tht">Telinga Hidung Tenggorokan</option>
+          <option value="umum">Dokter Umum</option>
+        </select>
+      </div>
+      <div class="card">
+        <h3 class="font-extrabold mb-3">Antrian Terbaru</h3>
+        <div class="overflow-x-auto">
+        <table id="tabel-dashboard">
+          <thead><tr><th>Nama Pasien</th><th>Jenis Layanan</th><th>Spesialis Dokter</th><th>Waktu Masuk</th><th>Kelengkapan Admin</th><th>Status</th></tr></thead>
+          <tbody id="dashboard-body"></tbody>
+        </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== KELOLA DATA PERMINTAAN ===== -->
+    <section id="page-permintaan" class="section">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-extrabold">Kelola Data Permintaan Pelayanan</h2>
+        <button class="btn btn-primary" data-action="tambah-permintaan">+ Tambah Permintaan</button>
+      </div>
+      <p class="text-gray-600 mb-4">Tambah, ubah, atau hapus data permintaan pelayanan dari pasien</p>
+      <div class="card">
+        <div class="overflow-x-auto">
+        <table>
+          <thead><tr><th>Nama Pasien</th><th>Jenis Layanan</th><th>Spesialis Dokter</th><th>Tanggal Daftar</th><th>Kelengkapan Admin</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="permintaan-body"></tbody>
+        </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PERIKSA KELENGKAPAN ADMINISTRASI ===== -->
+    <section id="page-kelengkapan" class="section">
+      <h2 class="text-xl font-extrabold mb-4">Periksa Kelengkapan Administrasi</h2>
+      <p class="text-gray-600 mb-4">Cek berkas &amp; data pendukung pasien sebelum dijalankan klasifikasi</p>
+      <div class="card mb-4">
+        <h3 class="font-extrabold mb-3">Daftar Permintaan — Cek Kelengkapan</h3>
+        <div class="overflow-x-auto">
+        <table>
+          <thead><tr><th>Nama Pasien</th><th>Spesialis Dokter</th><th>Identitas</th><th>Surat Pengantar</th><th>Rekam Medis</th><th>Status Kelengkapan</th><th>Aksi</th></tr></thead>
+          <tbody id="kelengkapan-body"></tbody>
+        </table>
+        </div>
+      </div>
+      <div class="card border-l-4" style="background:#fffbeb; border-color:#f59e0b;">
+        <p class="text-sm font-bold text-amber-800 mb-1 flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          Catatan
+        </p>
+        <p class="text-sm text-amber-700">Hanya permintaan dengan status <b>"Lengkap"</b> yang bisa dijalankan proses klasifikasi. Yang belum lengkap harus dilengkapi dulu oleh pasien/petugas.</p>
+      </div>
+    </section>
+
+    <!-- ===== JALANKAN KLASIFIKASI ===== -->
+    <section id="page-klasifikasi" class="section">
+      <h2 class="text-xl font-extrabold mb-4">Jalankan Klasifikasi Prioritas</h2>
+      <p class="text-gray-600 mb-2">Pilih pasien, masukkan hasil pengukuran klinis, lalu jalankan model Decision Tree.</p>
+      <p class="text-sm text-amber-700 mb-4">Model ini untuk simulasi praktikum dengan dataset sintetis. Rekomendasi bukan diagnosis dan wajib ditinjau petugas.</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="card">
+          <h3 class="font-extrabold mb-3">Daftar Pasien Siap Diproses</h3>
+          <div class="space-y-2" id="pasien-list"></div>
+        </div>
+        <div class="card">
+          <h3 class="font-extrabold mb-3">Hasil Klasifikasi</h3>
+          <div id="hasil-area"><p class="text-gray-400 text-center py-8">Pilih pasien di sebelah kiri<br>→ hasil akan muncul di sini</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VALIDASI ===== -->
+    <section id="page-validasi" class="section">
+      <h2 class="text-xl font-extrabold mb-4">Tinjau &amp; Validasi Hasil Klasifikasi</h2>
+      <p class="text-gray-600 mb-4">Konfirmasi hasil sistem — petugas memverifikasi sebelum status diperbarui</p>
+      <div class="card mb-4">
+        <h3 class="font-extrabold mb-3">Menunggu Validasi</h3>
+        <div class="overflow-x-auto">
+        <table>
+          <thead><tr><th>Pasien</th><th>Jenis Layanan</th><th>Spesialis Dokter</th><th>Hasil Sistem</th><th>Waktu Proses</th><th>Aksi Validasi</th></tr></thead>
+          <tbody id="validasi-body"></tbody>
+        </table>
+        </div>
+      </div>
+      <div class="card border-l-4" style="background:#f0fdf4; border-color:#22c55e;">
+        <p class="text-sm font-bold text-green-800 mb-1 flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Sudah Tervalidasi Hari Ini
+        </p>
+        <p class="text-sm text-green-700">3 permintaan sudah disetujui dan statusnya diperbarui ke sistem.</p>
+      </div>
+    </section>
+
+    <!-- ===== UPDATE STATUS ===== -->
+    <section id="page-update" class="section">
+      <h2 class="text-xl font-extrabold mb-4">Perbarui Status Permintaan Pelayanan</h2>
+      <p class="text-gray-600 mb-4">Setelah hasil divalidasi, perbarui status agar pengguna bisa melihat perkembangannya</p>
+      <div class="card">
+        <h3 class="font-extrabold mb-3">Daftar Perlu Pembaruan Status</h3>
+        <div class="overflow-x-auto">
+        <table>
+          <thead><tr><th>Pasien</th><th>Spesialis Dokter</th><th>Hasil Prioritas</th><th>Status Saat Ini</th><th>Ubah Ke →</th><th>Simpan</th></tr></thead>
+          <tbody id="update-body"></tbody>
+        </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== RIWAYAT ===== -->
+    <section id="page-riwayat" class="section">
+      <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
+        <h2 class="text-xl font-extrabold">Riwayat Klasifikasi</h2>
+        <div class="flex gap-2 flex-wrap">
+          <select id="filter-spesialis-riwayat" class="input-field" style="width:auto;" data-filter="tabel-riwayat">
+            <option value="semua">Semua Spesialis</option>
+            <option value="bedah">Bedah Umum</option><option value="gigi">Kesehatan Gigi</option>
+            <option value="dalam">Penyakit Dalam</option><option value="anak">Kesehatan Anak</option>
+            <option value="kulit">Kulit &amp; Kelamin</option><option value="jantung">Jantung</option>
+            <option value="saraf">Saraf</option><option value="mata">Mata</option>
+            <option value="tulang">Tulang &amp; Persendian</option><option value="jiwa">Kesehatan Jiwa</option>
+            <option value="obgyn">Kandungan</option><option value="tht">THT</option>
+            <option value="umum">Dokter Umum</option>
+          </select>
+          <select class="input-field" style="width:auto;"><option>Semua Prioritas</option><option>Tinggi</option><option>Sedang</option><option>Rendah</option></select>
+          <button class="btn btn-secondary" data-action="export-csv">Export CSV</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="overflow-x-auto">
+        <table id="tabel-riwayat">
+          <thead><tr><th>Tanggal &amp; Jam</th><th>Nama Pasien</th><th>Jenis Layanan</th><th>Spesialis Dokter</th><th>Hasil Prioritas</th><th>Petugas</th><th>Status</th></tr></thead>
+          <tbody id="riwayat-body"></tbody>
+        </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ===== MODAL EDIT / TAMBAH PERMINTAAN ===== -->
+<div id="modal-permintaan" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,.55); align-items:center; justify-content:center; z-index:50; padding:1rem;">
+  <div class="modal-box" style="background:#fff; border-radius:14px; width:100%; max-width:480px; padding:1.5rem; box-shadow:0 20px 50px rgba(0,0,0,.25);">
+    <div class="flex items-center justify-between mb-4">
+      <div id="modal-permintaan-title" class="text-lg font-extrabold text-teal-900">Edit Data Permintaan</div>
+      <button id="modal-permintaan-close" class="btn btn-secondary" style="padding:.3rem .6rem;">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="space-y-3">
+      <div><label class="block text-xs font-bold text-gray-600 mb-1">Nama Pasien</label><input id="perm-nama" class="input-field" placeholder="Nama lengkap pasien"></div>
+      <div><label class="block text-xs font-bold text-gray-600 mb-1">Jenis Layanan</label><input id="perm-layanan" class="input-field" placeholder="Contoh: Rawat Jalan"></div>
+      <div><label class="block text-xs font-bold text-gray-600 mb-1">Keluhan</label><textarea id="perm-keluhan" class="input-field" rows="2" placeholder="Keluhan pasien..."></textarea></div>
+      <div><label class="block text-xs font-bold text-gray-600 mb-1">Spesialis Dokter</label>
+        <select id="perm-spesialis" class="input-field"></select>
+      </div>
+      <div><label class="block text-xs font-bold text-gray-600 mb-1">Tanggal Daftar</label><input id="perm-tanggal" class="input-field" placeholder="03 Nov 2026"></div>
+      <div><label class="block text-xs font-bold text-gray-600 mb-1">Kelengkapan Admin</label>
+        <select id="perm-kelengkapan" class="input-field"><option value="Lengkap">Lengkap</option><option value="Belum Lengkap">Belum Lengkap</option></select>
+      </div>
+      <div><label class="block text-xs font-bold text-gray-600 mb-1">Status</label>
+        <select id="perm-status" class="input-field"><option value="Menunggu">Menunggu</option><option value="Diproses">Diproses</option><option value="Siap Validasi">Siap Validasi</option><option value="Selesai">Selesai</option></select>
+      </div>
+    </div>
+    <div class="flex gap-2 mt-5">
+      <button id="modal-permintaan-cancel" class="btn btn-secondary flex-1 justify-center">Batal</button>
+      <button class="btn btn-primary flex-1 justify-center" data-action="simpan-permintaan">Simpan Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL PROFIL SAYA ===== -->
+<div id="modal-profil" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,.55); align-items:center; justify-content:center; z-index:60; padding:1rem;">
+  <div class="modal-box" style="background:#fff; border-radius:14px; width:100%; max-width:420px; padding:1.5rem; box-shadow:0 20px 50px rgba(0,0,0,.25);">
+    <div class="flex items-center justify-between mb-4">
+      <div class="text-lg font-extrabold text-teal-900">Profil Saya</div>
+      <button id="modal-profil-close" class="btn btn-secondary" style="padding:.3rem .6rem;">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="flex flex-col items-center text-center pb-4 mb-3" style="border-bottom:1px dashed #e2e8f0;">
+      <div id="mp-avatar" class="w-20 h-20 rounded-full bg-teal-200 text-teal-800 flex items-center justify-center text-2xl font-black mb-2" style="box-shadow:0 6px 18px rgba(13,148,136,.3);">P</div>
+      <div id="mp-nama" class="text-base font-extrabold text-teal-900">dr. Ratna</div>
+      <div class="flex items-center gap-1.5 mt-1.5 flex-wrap justify-center">
+        <span class="badge bg-teal-100 text-teal-700">Petugas Kesehatan</span>
+        <span class="badge bg-green-100 text-green-700"><span class="inline-block w-1.5 h-1.5 rounded-full mr-1" style="background:#16a34a;"></span>Aktif</span>
+      </div>
+      <div id="mp-email" class="text-xs font-semibold mt-2 text-gray-500">dr.ratna@med.id</div>
+    </div>
+    <div class="mb-5">
+      <div class="info-row">
+        <div class="info-icon" style="background:#ccfbf1;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <div class="flex-1 min-w-0"><div class="info-label">Nama Lengkap</div><div class="info-value" id="mp-info-nama">dr. Ratna</div></div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon" style="background:#e0f2fe;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0369a1" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+        <div class="flex-1 min-w-0"><div class="info-label">Email</div><div class="info-value" id="mp-info-email">dr.ratna@med.id</div></div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon" style="background:#fce7f3;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#be185d" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+        <div class="flex-1 min-w-0"><div class="info-label">Peran / Hak Akses</div><div class="info-value">Petugas Kesehatan</div></div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon" style="background:#dcfce7;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <div class="flex-1 min-w-0"><div class="info-label">Status Akun</div><div class="info-value" style="color:#15803d;">Aktif</div></div>
+      </div>
+    </div>
+    <div class="flex gap-2">
+      <button class="btn btn-primary flex-1 justify-center" data-action="edit-profil">
+        <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit Profil
+      </button>
+      <button class="btn btn-secondary flex-1 justify-center" style="color:#dc2626;" data-action="logout">
+        <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Keluar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL EDIT PROFIL ===== -->
+<div id="modal-edit-profil" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,.55); align-items:center; justify-content:center; z-index:65; padding:1rem;">
+  <div class="modal-box" style="background:#fff; border-radius:14px; width:100%; max-width:420px; padding:1.5rem; box-shadow:0 20px 50px rgba(0,0,0,.25);">
+    <div class="flex items-center justify-between mb-4">
+      <div class="text-lg font-extrabold text-teal-900">Edit Profil</div>
+      <button id="modal-edit-close" class="btn btn-secondary" style="padding:.3rem .6rem;">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="space-y-3">
+      <div><label class="block text-xs font-bold text-gray-600 mb-1">Nama Lengkap</label><input id="ep-nama" class="input-field" placeholder="Masukkan nama..."></div>
+      <div><label class="block text-xs font-bold text-gray-600 mb-1">Email</label><input id="ep-email" class="input-field" placeholder="email@contoh.com"></div>
+    </div>
+    <div class="flex gap-2 mt-5">
+      <button id="modal-edit-cancel" class="btn btn-secondary flex-1 justify-center">Batal</button>
+      <button class="btn btn-primary flex-1 justify-center" data-action="simpan-profil">Simpan Perubahan</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/mockData.js?v=20261120c"></script>
+<script src="assets/js/api.js?v=20261120c"></script>
+<script src="assets/js/classificationService.js?v=20261120c"></script>
+<script src="assets/js/app.js?v=20261120c"></script>
+<script>
+/* Petugas Kesehatan — full wiring ke ApiClient (database) */
+(function () {
+  'use strict';
+  if (!App.session.requireAuth(['petugas'])) return;
+
+  var STATUS_AKTIF = ['Menunggu','Perlu Dilengkapi','Siap Validasi','Siap Dilayani','Sedang Dilayani'];
+  var allPermintaan = [];
+  var riwayatData = [];
+  var editingId = null;
+  var profilSaya = null;
+
+  var ICON_CHECK = '<svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>';
+  var ICON_X = '<svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>';
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+  function inisial(nama) {
+    var parts = String(nama || 'P').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return '?';
+    return (parts.length === 1 ? parts[0][0] : parts[0][0] + parts[parts.length-1][0]).toUpperCase();
+  }
+  function badgeWarna(warna) {
+    if (warna === 'red') return 'bg-red-100 text-red-700';
+    if (warna === 'orange') return 'bg-orange-100 text-orange-700';
+    if (warna === 'yellow') return 'bg-amber-100 text-amber-700';
+    if (warna === 'amber') return 'bg-amber-100 text-amber-700';
+    return 'bg-green-100 text-green-700';
+  }
+  function badgeStatus(status) {
+    var map = {
+      'Menunggu': 'bg-amber-100 text-amber-700',
+      'Perlu Dilengkapi': 'bg-orange-100 text-orange-700',
+      'Siap Validasi': 'bg-blue-100 text-blue-700',
+      'Siap Dilayani': 'bg-cyan-100 text-cyan-700',
+      'Sedang Dilayani': 'bg-indigo-100 text-indigo-700',
+      'Selesai Dilayani': 'bg-green-100 text-green-700',
+      'Ditolak / Dibatalkan': 'bg-red-100 text-red-700'
+    };
+    return map[status] || 'bg-gray-100 text-gray-700';
+  }
+  function badgeKelengkapan(k) {
+    return k === 'Lengkap' ? 'bg-green-100 text-green-700' : (k === 'Sebagian' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700');
+  }
+  function gotoPage(page) {
+    var link = document.querySelector('.sidebar-link[data-page="' + page + '"]');
+    if (link) link.click();
+  }
+  function setText(id, v) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = (v == null ? 0 : v);
+  }
+  function opsiStatus(selected) {
+    var opts = ['Menunggu','Perlu Dilengkapi','Siap Validasi','Siap Dilayani','Sedang Dilayani','Selesai Dilayani','Ditolak / Dibatalkan'];
+    return opts.map(function (o) {
+      return '<option value="' + o + '"' + (o === selected ? ' selected' : '') + '>' + o + '</option>';
+    }).join('');
+  }
+
+  /* ---------- Profil ---------- */
+  async function loadProfil() {
+    try {
+      var p = await ApiClient.getProfil();
+      profilSaya = p;
+      var nama = p.nama || 'Petugas';
+      setText('sidebar-footer-nama', nama);
+      setText('mp-nama', nama);
+      setText('mp-info-nama', nama);
+      setText('mp-email', p.email || '-');
+      setText('mp-info-email', p.email || '-');
+      var av = document.getElementById('sidebar-avatar'); if (av) av.textContent = inisial(nama);
+      var mp = document.getElementById('mp-avatar'); if (mp) mp.textContent = inisial(nama);
+    } catch (e) { /* abaikan */ }
+  }
+
+  /* ---------- Muat semua data ---------- */
+  async function loadAll() {
+    try {
+      var results = await Promise.all([ApiClient.getPermintaan(), ApiClient.getStatistik(), ApiClient.getRiwayat()]);
+      allPermintaan = Array.isArray(results[0]) ? results[0] : [];
+      var stat = results[1] || {};
+      riwayatData = Array.isArray(results[2]) ? results[2] : [];
+      setText('stat-antrian', stat.antrianMasuk);
+      setText('stat-menunggu', stat.menunggu);
+      setText('stat-klasifikasi', stat.sudahKlasifikasi);
+      setText('stat-selesai', stat.selesai);
+      setText('stat-tervalidasi', allPermintaan.filter(function (r) { return r.validasi === 'Tervalidasi'; }).length);
+      renderDashboard(); renderPermintaan(); renderKelengkapan();
+      renderPasienKlasifikasi(); renderValidasi(); renderUpdateStatus(); renderRiwayat();
+    } catch (e) {
+      App.toast('Gagal memuat data: ' + e.message, 'error');
+    }
+  }
+
+  function renderDashboard() {
+    var tbody = document.getElementById('dashboard-body');
+    var rows = allPermintaan.slice().sort(function (a, b) {
+      return (b.createdAt || '').localeCompare(a.createdAt || '');
+    });
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-sm text-gray-400">Belum ada permintaan masuk.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(function (p) {
+      return '<tr data-kategori="' + escapeHtml(p.kategori || '') + '">' +
+        '<td class="font-bold">' + escapeHtml(p.nama) + '</td>' +
+        '<td>' + escapeHtml(p.layanan) + '</td>' +
+        '<td><span class="badge bg-teal-100 text-teal-700">' + escapeHtml(p.spesialis || '-') + '</span></td>' +
+        '<td>' + escapeHtml((p.tanggal || '-') + ' ' + (p.jam || '')) + '</td>' +
+        '<td><span class="badge ' + badgeKelengkapan(p.kelengkapan) + '">' + escapeHtml(p.kelengkapan) + '</span></td>' +
+        '<td><span class="badge ' + badgeStatus(p.status) + '">' + escapeHtml(p.status) + '</span></td></tr>';
+    }).join('');
+  }
+
+  function renderPermintaan() {
+    var tbody = document.getElementById('permintaan-body');
+    if (!allPermintaan.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-sm text-gray-400">Belum ada data. Klik "+ Tambah Permintaan".</td></tr>';
+      return;
+    }
+    tbody.innerHTML = allPermintaan.map(function (p) {
+      return '<tr>' +
+        '<td class="font-bold">' + escapeHtml(p.nama) + '</td>' +
+        '<td>' + escapeHtml(p.layanan) + '</td>' +
+        '<td><span class="badge bg-teal-100 text-teal-700">' + escapeHtml(p.spesialis || '-') + '</span></td>' +
+        '<td>' + escapeHtml(p.tanggal || '-') + '</td>' +
+        '<td><span class="badge ' + badgeKelengkapan(p.kelengkapan) + '">' + escapeHtml(p.kelengkapan) + '</span></td>' +
+        '<td><span class="badge ' + badgeStatus(p.status) + '">' + escapeHtml(p.status) + '</span></td>' +
+        '<td>' +
+          '<button class="icon-btn icon-edit" title="Edit data" data-action="edit-permintaan" data-id="' + escapeHtml(p.id) + '"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>' +
+          '<button class="icon-btn icon-delete" title="Hapus data" data-action="hapus-permintaan" data-id="' + escapeHtml(p.id) + '"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>' +
+        '</td></tr>';
+    }).join('');
+  }
+
+  function renderKelengkapan() {
+    var tbody = document.getElementById('kelengkapan-body');
+    if (!allPermintaan.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-sm text-gray-400">Belum ada permintaan.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = allPermintaan.map(function (k) {
+      var dok = k.dokumen || {};
+      var cell = function (v) {
+        return v ? '<span class="text-green-600">' + ICON_CHECK + ' Lengkap</span>' : '<span class="text-red-600">' + ICON_X + ' Belum Ada</span>';
+      };
+      var siap = k.kelengkapan === 'Lengkap';
+      var aksi = siap
+        ? '<button class="btn btn-primary text-xs py-1 px-2" data-action="navigasi" data-page="klasifikasi">Lanjut →</button>'
+        : '<button class="btn btn-warning text-xs py-1 px-2" data-action="hubungi-pasien" data-nama="' + escapeHtml(k.nama) + '">Hubungi Pasien</button>';
+      return '<tr>' +
+        '<td class="font-bold">' + escapeHtml(k.nama) + '</td>' +
+        '<td><span class="badge bg-teal-100 text-teal-700">' + escapeHtml(k.spesialis || '-') + '</span></td>' +
+        '<td>' + cell(dok.identitas) + '</td>' +
+        '<td>' + cell(dok.surat) + '</td>' +
+        '<td>' + cell(dok.rekam) + '</td>' +
+        '<td><span class="badge ' + badgeKelengkapan(k.kelengkapan) + '">' + escapeHtml(k.kelengkapan) + '</span></td>' +
+        '<td>' + aksi + '</td></tr>';
+    }).join('');
+  }
+
+  function renderPasienKlasifikasi() {
+    var wrap = document.getElementById('pasien-list');
+    var kandidat = allPermintaan.filter(function (p) {
+      return STATUS_AKTIF.indexOf(p.status) >= 0 && !p.prioritas;
+    });
+    if (!kandidat.length) {
+      wrap.innerHTML = '<p class="text-sm text-gray-400 py-4 text-center">Tidak ada pasien menunggu klasifikasi.</p>';
+      return;
+    }
+    wrap.innerHTML = kandidat.map(function (p) {
+      var warnaKat = p.kategori === 'bedah' ? '#dc2626' : p.kategori === 'gigi' ? '#0891b2' : '#0d9488';
+      if (p.kelengkapan !== 'Lengkap') {
+        return '<div class="p-3 border rounded-lg bg-gray-50 opacity-60 cursor-not-allowed">' +
+          '<p class="font-bold text-gray-500">' + escapeHtml(p.nama) + '</p>' +
+          '<p class="text-sm text-gray-400">' + escapeHtml(p.layanan) + ' • ' + escapeHtml(p.spesialis || '-') + ' • Perlu dilengkapi admin</p>' +
+          '<p class="text-xs text-red-500 font-semibold mt-1">' + ICON_X + ' Belum Lengkap</p></div>';
+      }
+      return '<div class="p-3 border rounded-lg hover:bg-teal-50 cursor-pointer transition-colors" data-action="klasifikasi" data-id="' + escapeHtml(p.id) + '">' +
+        '<p class="font-bold">' + escapeHtml(p.nama) + '</p>' +
+        '<p class="text-sm text-gray-500">' + escapeHtml(p.layanan) + ' • <span class="font-semibold" style="color:' + warnaKat + ';">' + escapeHtml(p.spesialis || '-') + '</span> • Waktu tunggu: ' + p.tunggu + ' menit</p>' +
+        '<p class="text-xs text-green-600 font-semibold mt-1">' + ICON_CHECK + ' Administrasi Lengkap</p></div>';
+    }).join('');
+  }
+
+  function renderValidasi() {
+    var tbody = document.getElementById('validasi-body');
+    var list = allPermintaan.filter(function (r) { return r.prioritas && r.validasi === 'Menunggu'; });
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-sm text-gray-400">Tidak ada yang menunggu validasi.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map(function (v) {
+      return '<tr>' +
+        '<td class="font-bold">' + escapeHtml(v.nama) + '</td>' +
+        '<td>' + escapeHtml(v.layanan) + '</td>' +
+        '<td><span class="badge bg-teal-100 text-teal-700">' + escapeHtml(v.spesialis || '-') + '</span></td>' +
+        '<td><span class="badge ' + badgeWarna(v.warna) + ' font-extrabold">PRIORITAS ' + escapeHtml(v.prioritas) + '</span></td>' +
+        '<td>' + escapeHtml((v.tanggal || '-') + ' ' + (v.jam || '')) + '</td>' +
+        '<td><div class="flex gap-1 flex-wrap">' +
+          '<button class="btn btn-success text-xs py-1 px-2" data-action="validasi" data-jenis="validasi" data-id="' + escapeHtml(v.id) + '">' + ICON_CHECK + ' Validasi</button>' +
+          '<button class="btn btn-warning text-xs py-1 px-2" data-action="validasi" data-jenis="tinjau" data-id="' + escapeHtml(v.id) + '"><svg class="w-3 h-3 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> Tinjau Ulang</button>' +
+          '<button class="btn btn-danger text-xs py-1 px-2" data-action="validasi" data-jenis="tolak" data-id="' + escapeHtml(v.id) + '">' + ICON_X + ' Tolak</button>' +
+        '</div></td></tr>';
+    }).join('');
+  }
+
+  function renderUpdateStatus() {
+    var tbody = document.getElementById('update-body');
+    var list = allPermintaan.filter(function (r) {
+      return r.validasi === 'Tervalidasi' && r.status !== 'Selesai Dilayani' && r.status !== 'Ditolak / Dibatalkan';
+    });
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-sm text-gray-400">Tidak ada yang perlu pembaruan status.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map(function (u) {
+      return '<tr>' +
+        '<td class="font-bold">' + escapeHtml(u.nama) + '</td>' +
+        '<td><span class="badge bg-teal-100 text-teal-700">' + escapeHtml(u.spesialis || '-') + '</span></td>' +
+        '<td><span class="badge ' + badgeWarna(u.warna) + '">' + escapeHtml(u.prioritas || '-') + '</span></td>' +
+        '<td><span class="badge ' + badgeStatus(u.status) + '">' + escapeHtml(u.status) + '</span></td>' +
+        '<td><select class="text-sm select-status" style="padding:0.3rem 0.5rem; border-radius:0.4rem; border:1px solid #d1d5db;">' + opsiStatus(u.status) + '</select></td>' +
+        '<td><button class="btn btn-primary text-xs py-1 px-3" data-action="simpan-status" data-id="' + escapeHtml(u.id) + '">Simpan</button></td></tr>';
+    }).join('');
+  }
+
+  function renderRiwayat() {
+    var tbody = document.getElementById('riwayat-body');
+    if (!riwayatData.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-sm text-gray-400">Belum ada riwayat klasifikasi.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = riwayatData.map(function (r) {
+      return '<tr data-kategori="' + escapeHtml(r.kategori || '') + '"><td>' + escapeHtml(r.tanggal) + '</td>' +
+        '<td class="font-bold">' + escapeHtml(r.nama) + '</td><td>' + escapeHtml(r.layanan) + '</td>' +
+        '<td><span class="badge bg-teal-100 text-teal-700">' + escapeHtml(r.spesialis || '-') + '</span></td>' +
+        '<td><span class="badge ' + badgeWarna(r.warna) + '">' + escapeHtml(r.prioritas) + '</span></td>' +
+        '<td>' + escapeHtml(r.petugas || '-') + '</td>' +
+        '<td><span class="badge ' + badgeStatus(r.status) + '">' + escapeHtml(r.status) + '</span></td></tr>';
+    }).join('');
+  }
+
+  /* ---------- Aksi navigasi ---------- */
+  App.registerAction('navigasi', function (el) { gotoPage(el.getAttribute('data-page')); });
+
+  /* ---------- Dropdown spesialis (static, kode = kategori) ---------- */
+  var DAFTAR_SPESIALIS = [
+    { kode: 'umum', nama: 'Dokter Umum' }, { kode: 'bedah', nama: 'Bedah Umum' },
+    { kode: 'gigi', nama: 'Kesehatan Gigi & Mulut' }, { kode: 'dalam', nama: 'Penyakit Dalam' },
+    { kode: 'anak', nama: 'Kesehatan Anak' }, { kode: 'kulit', nama: 'Kulit & Kelamin' },
+    { kode: 'jantung', nama: 'Jantung & Pembuluh Darah' }, { kode: 'saraf', nama: 'Saraf' },
+    { kode: 'mata', nama: 'Mata' }, { kode: 'tulang', nama: 'Tulang & Persendian' },
+    { kode: 'jiwa', nama: 'Kesehatan Jiwa' }, { kode: 'obgyn', nama: 'Kandungan & Kebidanan' },
+    { kode: 'tht', nama: 'THT' }
+  ];
+  var selSpesialis = document.getElementById('perm-spesialis');
+  selSpesialis.innerHTML = DAFTAR_SPESIALIS.map(function (s) { return '<option value="' + s.kode + '">' + s.nama + '</option>'; }).join('');
+
+  /* ---------- Modal permintaan ---------- */
+  var modalPerm = document.getElementById('modal-permintaan');
+  function bukaModalPerm() { modalPerm.style.display = 'flex'; }
+  function tutupModalPerm() { modalPerm.style.display = 'none'; }
+  function resetFormPerm() {
+    document.getElementById('perm-nama').value = '';
+    document.getElementById('perm-layanan').value = '';
+    document.getElementById('perm-keluhan').value = '';
+    selSpesialis.value = 'umum';
+    document.getElementById('perm-kelengkapan').value = 'Belum Lengkap';
+    document.getElementById('perm-status').value = 'Menunggu';
+  }
+  document.getElementById('modal-permintaan-close').addEventListener('click', tutupModalPerm);
+  document.getElementById('modal-permintaan-cancel').addEventListener('click', tutupModalPerm);
+  modalPerm.addEventListener('click', function (e) { if (e.target === modalPerm) tutupModalPerm(); });
+
+  App.registerAction('tambah-permintaan', function () {
+    editingId = null;
+    resetFormPerm();
+    document.getElementById('modal-permintaan-title').textContent = 'Tambah Permintaan Baru';
+    bukaModalPerm();
+  });
+
+  App.registerAction('edit-permintaan', function (el) {
+    var id = el.getAttribute('data-id');
+    var p = allPermintaan.find(function (x) { return x.id === id; });
+    if (!p) return;
+    editingId = id;
+    document.getElementById('modal-permintaan-title').textContent = 'Edit: ' + p.nama;
+    document.getElementById('perm-nama').value = p.nama;
+    document.getElementById('perm-layanan').value = p.layanan;
+    document.getElementById('perm-keluhan').value = p.keluhan || '';
+    selSpesialis.value = p.kategori || 'umum';
+    document.getElementById('perm-kelengkapan').value = p.kelengkapan || 'Belum Lengkap';
+    document.getElementById('perm-status').value = p.status || 'Menunggu';
+    bukaModalPerm();
+  });
+
+  App.registerAction('simpan-permintaan', async function () {
+    var namaPasien = document.getElementById('perm-nama').value.trim();
+    var layanan = document.getElementById('perm-layanan').value.trim();
+    var keluhan = document.getElementById('perm-keluhan').value.trim();
+    if (!namaPasien) { App.toast('Nama pasien wajib diisi.', 'error'); return; }
+    if (!layanan) { App.toast('Jenis layanan wajib diisi.', 'error'); return; }
+    if (keluhan.length < 3) { App.toast('Keluhan minimal 3 karakter.', 'error'); return; }
+    var payload = {
+      namaPasien: namaPasien, layanan: layanan, keluhan: keluhan,
+      spesialis: selSpesialis.value,
+      kelengkapan: document.getElementById('perm-kelengkapan').value,
+      status: document.getElementById('perm-status').value,
+      kebutuhan: 'Rutin'
+    };
+    try {
+      if (editingId) {
+        await ApiClient.updatePermintaan(editingId, payload);
+        App.toast('Data ' + namaPasien + ' berhasil diperbarui.', 'success');
+      } else {
+        await ApiClient.createPermintaan(payload);
+        App.toast('Permintaan baru berhasil disimpan.', 'success');
+      }
+      tutupModalPerm();
+      loadAll();
+    } catch (e) {
+      App.toast('Gagal menyimpan: ' + e.message, 'error');
+    }
+  });
+
+  App.registerAction('hapus-permintaan', async function (el) {
+    var id = el.getAttribute('data-id');
+    var p = allPermintaan.find(function (x) { return x.id === id; });
+    var ya = await App.konfirmasi({ judul: 'Hapus Data', pesan: 'Hapus permintaan ' + id + ' (' + (p ? p.nama : '') + ')?' });
+    if (!ya) return;
+    try {
+      await ApiClient.deletePermintaan(id);
+      App.toast('Data dihapus.', 'success');
+      loadAll();
+    } catch (e) {
+      App.toast('Gagal menghapus: ' + e.message, 'error');
+    }
+  });
+
+  App.registerAction('hubungi-pasien', function (el) {
+    App.toast('Menghubungi pasien ' + el.getAttribute('data-nama') + '...', 'info');
+  });
+
+  /* ---------- Klasifikasi ---------- */
+  App.registerAction('klasifikasi', async function (el) {
+    var id = el.getAttribute('data-id');
+    var p = allPermintaan.find(function (x) { return x.id === id; });
+    if (!p) return;
+    var area = document.getElementById('hasil-area');
+    area.innerHTML =
+      '<p class="font-bold text-lg mb-2">' + escapeHtml(p.nama) + ' <span class="text-xs font-mono text-gray-400">' + escapeHtml(id) + '</span></p>' +
+      '<p class="text-sm text-gray-600 mb-3">Gejala dari permintaan: <b>' + escapeHtml(p.keluhan || '-') + '</b></p>' +
+      '<div class="grid grid-cols-2 gap-3">' +
+        '<label class="text-xs font-bold text-gray-600">Umur<input class="input-field mt-1" type="number" min="1" max="120" data-ml-field="umur" value="' + escapeHtml(p.umur || '') + '"></label>' +
+        '<label class="text-xs font-bold text-gray-600">Jenis kelamin<select class="input-field mt-1" data-ml-field="jenis_kelamin"><option value="">Pilih</option><option value="Perempuan"' + (p.jenisKelamin === 'Perempuan' ? ' selected' : '') + '>Perempuan</option><option value="Laki-laki"' + (p.jenisKelamin === 'Laki-laki' ? ' selected' : '') + '>Laki-laki</option></select></label>' +
+        '<label class="text-xs font-bold text-gray-600">Tekanan sistolik<input class="input-field mt-1" type="number" min="40" max="300" data-ml-field="sistolik" value="' + escapeHtml(p.sistolik || '') + '"></label>' +
+        '<label class="text-xs font-bold text-gray-600">Tekanan diastolik<input class="input-field mt-1" type="number" min="20" max="200" data-ml-field="diastolik" value="' + escapeHtml(p.diastolik || '') + '"></label>' +
+        '<label class="text-xs font-bold text-gray-600">Nadi / menit<input class="input-field mt-1" type="number" min="20" max="250" data-ml-field="nadi" value="' + escapeHtml(p.nadi || '') + '"></label>' +
+        '<label class="text-xs font-bold text-gray-600">Suhu (°C)<input class="input-field mt-1" type="number" min="30" max="45" step="0.1" data-ml-field="suhu" value="' + escapeHtml(p.suhu || '') + '"></label>' +
+        '<label class="col-span-2 text-xs font-bold text-gray-600">Kondisi<select class="input-field mt-1" data-ml-field="kondisi"><option value="">Pilih hasil penilaian petugas</option><option value="Berat"' + (p.kondisi === 'Berat' ? ' selected' : '') + '>Berat</option><option value="Sedang"' + (p.kondisi === 'Sedang' ? ' selected' : '') + '>Sedang</option><option value="Ringan"' + (p.kondisi === 'Ringan' ? ' selected' : '') + '>Ringan</option></select></label>' +
+      '</div>' +
+      '<p class="text-xs text-amber-700 mt-3">Pastikan pengukuran benar. Prioritas model adalah simulasi dan harus divalidasi petugas.</p>' +
+      '<button class="btn btn-primary mt-4" data-action="jalankan-model" data-id="' + escapeHtml(id) + '">Jalankan Decision Tree</button>';
+  });
+
+  App.registerAction('jalankan-model', async function (el) {
+    var id = el.getAttribute('data-id');
+    var p = allPermintaan.find(function (x) { return x.id === id; });
+    var area = document.getElementById('hasil-area');
+    if (!p || !area) return;
+    var payload = {};
+    area.querySelectorAll('[data-ml-field]').forEach(function (field) {
+      payload[field.getAttribute('data-ml-field')] = field.value;
+    });
+    el.disabled = true;
+    try {
+      var hasil = await ApiClient.klasifikasiPermintaan(id, payload);
+      var palette = {
+        red: { bg: '#fef2f2', border: '#ef4444', text: '#dc2626' },
+        orange: { bg: '#fff7ed', border: '#f97316', text: '#c2410c' },
+        amber: { bg: '#fffbeb', border: '#f59e0b', text: '#b45309' },
+        green: { bg: '#f0fdf4', border: '#22c55e', text: '#16a34a' }
+      };
+      var colors = palette[hasil.warna] || palette.green;
+      area.innerHTML =
+        '<p class="font-bold text-lg mb-2">' + escapeHtml(p.nama) + ' <span class="text-xs font-mono text-gray-400">' + escapeHtml(id) + '</span></p>' +
+        '<div class="p-3 rounded-lg border-l-4 mb-4" style="background-color:' + colors.bg + '; border-color:' + colors.border + ';">' +
+          '<p class="font-extrabold text-lg" style="color:' + colors.text + ';">REKOMENDASI SIMULASI: PRIORITAS ' + escapeHtml(hasil.prioritas) + '</p>' +
+          '<p class="text-sm mt-1">' + escapeHtml(hasil.penjelasan || '') + '</p>' +
+        '</div>' +
+        '<div class="mb-4"><p class="text-xs font-bold text-gray-500 uppercase mb-2">Jalur pohon keputusan</p>' +
+        '<div class="space-y-1 text-sm pl-2 border-l-2" style="border-color:#99f6e4;">' +
+          (hasil.jalur || []).map(function (j) { return '<p class="text-gray-600">' + escapeHtml(j) + '</p>'; }).join('') +
+        '</div></div>' +
+        '<button class="btn btn-success" data-action="navigasi" data-page="validasi">' + ICON_CHECK + ' Lanjut Validasi Petugas</button>';
+      App.toast('Rekomendasi simulasi dibuat; tinjau sebelum validasi.', 'info');
+      loadAll();
+    } catch (err) {
+      App.toast('Prediksi gagal: ' + err.message, 'error');
+      el.disabled = false;
+    }
+  });
+
+  App.registerAction('reset-hasil', function () {
+    document.getElementById('hasil-area').innerHTML = '<p class="text-gray-400 text-center py-8">Pilih pasien di sebelah kiri<br>→ hasil akan muncul di sini</p>';
+  });
+
+  /* ---------- Validasi ---------- */
+  App.registerAction('validasi', async function (el) {
+    var jenis = el.getAttribute('data-jenis');
+    var id = el.getAttribute('data-id');
+    if (jenis === 'tolak') {
+      var ya = await App.konfirmasi({ judul: 'Tolak Hasil', pesan: 'Tolak hasil klasifikasi ' + id + '?' });
+      if (!ya) return;
+    }
+    try {
+      await ApiClient.validasiPermintaan(id, jenis);
+      var pesan = { validasi: 'Hasil divalidasi.', tinjau: 'Hasil ditinjau ulang.', tolak: 'Hasil ditolak.' };
+      App.toast(pesan[jenis], 'success');
+      loadAll();
+    } catch (e) {
+      App.toast('Gagal: ' + e.message, 'error');
+    }
+  });
+
+  /* ---------- Simpan status ---------- */
+  App.registerAction('simpan-status', async function (el) {
+    var id = el.getAttribute('data-id');
+    var select = el.closest('tr').querySelector('select.select-status');
+    var statusBaru = select.value;
+    try {
+      await ApiClient.updateStatus(id, statusBaru);
+      App.toast('Status diperbarui menjadi: ' + statusBaru, 'success');
+      loadAll();
+    } catch (e) {
+      App.toast('Gagal: ' + e.message, 'error');
+    }
+  });
+
+  /* ---------- Export CSV ---------- */
+  App.registerAction('export-csv', function () {
+    if (!riwayatData.length) { App.toast('Tidak ada data untuk diekspor.', 'info'); return; }
+    var header = ['Tanggal & Jam','Nama Pasien','Jenis Layanan','Spesialis','Prioritas','Petugas','Status'];
+    var rows = riwayatData.map(function (r) {
+      return [r.tanggal, r.nama, r.layanan, r.spesialis, r.prioritas, r.petugas, r.status].map(function (c) {
+        return '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"';
+      }).join(',');
+    });
+    var csv = '\uFEFF' + header.join(',') + '\n' + rows.join('\n');
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'riwayat-klasifikasi.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    App.toast('Export CSV diunduh.', 'success');
+  });
+
+  /* ---------- Profil ---------- */
+  var modalProfil = document.getElementById('modal-profil');
+  var modalEditProfil = document.getElementById('modal-edit-profil');
+  var editDariProfil = false;
+  function tutupModalProfil() { modalProfil.style.display = 'none'; }
+  function tutupModalEdit() { modalEditProfil.style.display = 'none'; }
+  document.getElementById('modal-profil-close').addEventListener('click', tutupModalProfil);
+  modalProfil.addEventListener('click', function (e) { if (e.target === modalProfil) tutupModalProfil(); });
+  document.getElementById('modal-edit-close').addEventListener('click', tutupModalEdit);
+  document.getElementById('modal-edit-cancel').addEventListener('click', tutupModalEdit);
+  modalEditProfil.addEventListener('click', function (e) { if (e.target === modalEditProfil) tutupModalEdit(); });
+  document.getElementById('sidebar-profil-trigger').addEventListener('click', function () { modalProfil.style.display = 'flex'; });
+
+  App.registerAction('edit-profil', function () {
+    editDariProfil = modalProfil.style.display === 'flex';
+    tutupModalProfil();
+    document.getElementById('ep-nama').value = profilSaya ? profilSaya.nama : '';
+    document.getElementById('ep-email').value = profilSaya ? profilSaya.email : '';
+    modalEditProfil.style.display = 'flex';
+  });
+
+  App.registerAction('simpan-profil', async function () {
+    var nama = document.getElementById('ep-nama').value.trim();
+    if (nama.length < 2) { App.toast('Nama minimal 2 karakter.', 'error'); return; }
+    try {
+      await ApiClient.updateProfil({ nama: nama });
+      App.toast('Profil berhasil diperbarui.', 'success');
+      await loadProfil();
+      tutupModalEdit();
+      if (editDariProfil) { modalProfil.style.display = 'flex'; editDariProfil = false; }
+    } catch (e) {
+      App.toast('Gagal menyimpan: ' + e.message, 'error');
+    }
+  });
+
+  /* ---------- Logout ---------- */
+  App.registerAction('logout', async function () {
+    tutupModalProfil(); tutupModalEdit(); tutupModalPerm();
+    var ya = await App.konfirmasi({ judul: 'Keluar', pesan: 'Apakah Anda yakin ingin keluar dari sistem?' });
+    if (!ya) return;
+    try { await ApiClient.logout(); } catch (e) { /* abaikan */ }
+    App.session.clear();
+    window.location.href = 'index.html';
+  });
+
+  /* ---------- Filter spesialis ---------- */
+  function pasangFilter(selectId, tbodyId) {
+    var sel = document.getElementById(selectId);
+    if (!sel) return;
+    sel.addEventListener('change', function () {
+      var val = this.value;
+      document.querySelectorAll('#' + tbodyId + ' tr[data-kategori]').forEach(function (tr) {
+        tr.style.display = (val === 'semua' || tr.getAttribute('data-kategori') === val) ? '' : 'none';
+      });
+    });
+  }
+  pasangFilter('filter-spesialis-dashboard', 'dashboard-body');
+  pasangFilter('filter-spesialis-riwayat', 'riwayat-body');
+
+  /* ---------- Init ---------- */
+  loadProfil();
+  loadAll();
+})();
+</script>
+</body>
+</html>

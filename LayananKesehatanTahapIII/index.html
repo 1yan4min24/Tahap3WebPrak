@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Masuk / Daftar — Layanan Kesehatan</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css?v=20261120c">
+</head>
+<body class="flex items-center justify-center p-4" style="background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); min-height: 100vh;">
+<div class="card-login">
+  <!-- Logo & Judul -->
+  <div class="text-center mb-6">
+    <div class="inline-flex items-center justify-center mb-2">
+      <img src="assets/img/logo.png?v=20261120c" alt="Logo Layanan Kesehatan" class="logo-img" style="height:56px;">
+    </div>
+    <h1 class="text-2xl font-extrabold text-teal-800">Layanan Kesehatan</h1>
+    <p class="text-sm text-gray-500 mt-1">Sistem Prioritas Pelayanan Kesehatan</p>
+  </div>
+
+  <!-- Tab: Login / Register -->
+  <div class="flex justify-center mb-6 border-b border-gray-200">
+    <button class="tab-btn active" data-action="switch-tab" data-tab="login">Masuk</button>
+    <button class="tab-btn" data-action="switch-tab" data-tab="register">Daftar Akun</button>
+  </div>
+
+  <!-- ===== FORM LOGIN ===== -->
+  <div id="form-login" class="section active">
+    <form data-action="login">
+      <div class="space-y-4">
+        <div id="login-alert"></div>
+        <div>
+          <label class="form-label">Email / Nama Pengguna</label>
+          <input type="text" id="login-email" class="input-field" placeholder="contoh@email.com" required>
+        </div>
+        <div>
+          <label class="form-label">Kata Sandi</label>
+          <div class="password-wrap">
+            <input type="password" id="login-password" class="input-field" placeholder="Masukkan kata sandi" required>
+            <button type="button" class="toggle-pass" data-toggle-pass="login-password" aria-label="Lihat kata sandi">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="login-remember" class="accent-teal-600"> Ingat saya
+          </label>
+          <span class="link-text text-xs" data-action="switch-tab" data-tab="forgot">Lupa kata sandi?</span>
+        </div>
+        <button type="submit" class="btn btn-primary mt-2 w-full">Masuk ke Sistem</button>
+      </div>
+    </form>
+    <div class="mt-6 text-center text-sm text-gray-500">
+      Belum punya akun? <span class="link-text" data-action="switch-tab" data-tab="register">Daftar sekarang</span>
+    </div>
+    <div class="mt-4 p-3 rounded-lg text-xs border" style="background:#f0fdfa; border-color:#99f6e4; color:#0f766e;">
+      <p class="font-bold mb-0.5">Butuh akun?</p>
+      <p>Pasien dapat mendaftar mandiri melalui tab <b>&quot;Daftar Akun&quot;</b>. Akun petugas/admin dibuat oleh Super Admin.</p>
+    </div>
+  </div>
+
+  <!-- ===== FORM LUPA KATA SANDI ===== -->
+  <div id="form-forgot" class="section">
+    <h2 class="text-lg font-bold mb-4" style="color:var(--text);">Lupa Kata Sandi</h2>
+    <p class="text-sm text-gray-500 mb-4">Masukkan email yang terdaftar, kami akan mengirimkan tautan untuk membuat kata sandi baru.</p>
+    <form data-action="forgot">
+      <div class="space-y-4">
+        <div id="forgot-alert"></div>
+        <div>
+          <label class="form-label">Email Terdaftar</label>
+          <input type="email" id="forgot-email" class="input-field" placeholder="contoh@email.com" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-full">Kirim Tautan Reset</button>
+      </div>
+    </form>
+    <div class="mt-4 text-center text-sm">
+      <span class="text-gray-500">Ingat kata sandi?</span>
+      <span class="link-text" data-action="switch-tab" data-tab="login"> Kembali ke Masuk</span>
+    </div>
+  </div>
+
+  <!-- ===== FORM REGISTER — HANYA PENGGUNA ===== -->
+  <div id="form-register" class="section">
+    <form data-action="register">
+      <div class="space-y-3">
+        <div>
+          <label class="form-label">Nama Lengkap</label>
+          <input type="text" id="reg-nama" class="input-field" placeholder="Masukkan nama lengkap" required>
+        </div>
+        <div>
+          <label class="form-label">Email</label>
+          <input type="email" id="reg-email" class="input-field" placeholder="contoh@email.com" required>
+        </div>
+        <div>
+          <label class="form-label">Nomor Telepon / WhatsApp</label>
+          <input type="tel" id="reg-telepon" class="input-field" placeholder="08xx-xxxx-xxxx" required>
+        </div>
+        <div>
+          <label class="form-label">Kata Sandi</label>
+          <div class="password-wrap">
+            <input type="password" id="reg-password" class="input-field" placeholder="Minimal 8 karakter" required>
+            <button type="button" class="toggle-pass" data-toggle-pass="reg-password" aria-label="Lihat kata sandi">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div>
+          <label class="form-label">Konfirmasi Kata Sandi</label>
+          <div class="password-wrap">
+            <input type="password" id="reg-password2" class="input-field" placeholder="Ulangi kata sandi" required>
+            <button type="button" class="toggle-pass" data-toggle-pass="reg-password2" aria-label="Lihat kata sandi">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="flex items-start gap-2 text-xs text-gray-500 mt-1">
+          <input type="checkbox" class="mt-1 accent-teal-600" required>
+          <span>Saya menyetujui <span class="link-text">Syarat Layanan</span> &amp; <span class="link-text">Kebijakan Privasi</span></span>
+        </div>
+        <button type="submit" class="btn btn-primary mt-2 w-full">Buat Akun Pengguna</button>
+      </div>
+    </form>
+    <div class="mt-6 text-center text-sm text-gray-500">
+      Sudah punya akun? <span class="link-text" data-action="switch-tab" data-tab="login">Masuk di sini</span>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/mockData.js?v=20261120c"></script>
+<script src="assets/js/api.js?v=20261120c"></script>
+<script src="assets/js/classificationService.js?v=20261120c"></script>
+<script src="assets/js/app.js?v=20261120c"></script>
+<script>
+/* Inisialisasi halaman login — semua event di-bind via data-action */
+(function () {
+  'use strict';
+
+  // Ganti tab (login / register / forgot)
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+    const tabBtn = document.querySelector('.tab-btn[data-tab="' + tabName + '"]');
+    if (tabBtn) tabBtn.classList.add('active');
+    document.querySelectorAll('.section').forEach(function (s) { s.classList.remove('active'); });
+    const target = document.getElementById('form-' + tabName);
+    if (target) target.classList.add('active');
+  }
+  App.registerAction('switch-tab', function (el) {
+    switchTab(el.getAttribute('data-tab'));
+  });
+
+  // Tampilkan pesan di dalam form (bukan alert)
+  function showAlert(containerId, message, type) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '<div class="alert alert-' + (type || 'success') + '">' + message + '</div>';
+    setTimeout(function () { container.innerHTML = ''; }, 5000);
+  }
+
+  // Watchdog: bila request menggantung tanpa respons, tombol dipulihkan
+  // otomatis setelah 12 detik (tidak akan selamanya berstatus "Memproses...").
+  function mulaiWatchdog(btn, pesan, alertId) {
+    return setTimeout(function () {
+      if (!btn.disabled) return;
+      btn.disabled = false;
+      btn.textContent = btn.dataset.label || 'Kirim';
+      if (alertId) showAlert(alertId, pesan, 'error');
+    }, 12000);
+  }
+  function hentiWatchdog(timer) { if (timer) clearTimeout(timer); }
+
+  // [Keamanan] Kunci sementara (countdown 15 detik) saat server memblokir
+  // percobaan login berulang (spam). Tampil memakai alert & tombol yang sudah ada.
+  let loginLockTimer = null;
+  let loginLocked = false;
+  function mulaiKunciLogin(detik) {
+    const btn = document.querySelector('#form-login button[type=submit]');
+    const alertBox = document.getElementById('login-alert');
+    let s = detik;
+    loginLocked = true;
+    clearInterval(loginLockTimer);
+    function render() {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Kunci ' + s + ' detik';
+      alertBox.innerHTML = '<div class="alert alert-error">Terlalu banyak percobaan masuk. Tunggu <strong>' + s + '</strong> detik sebelum mencoba lagi.</div>';
+    }
+    render();
+    loginLockTimer = setInterval(function () {
+      s--;
+      if (s <= 0) {
+        clearInterval(loginLockTimer);
+        loginLockTimer = null;
+        loginLocked = false;
+        btn.disabled = false;
+        btn.textContent = 'Masuk ke Sistem';
+        alertBox.innerHTML = '';
+      } else {
+        render();
+      }
+    }, 1000);
+  }
+
+  // Login → arahkan ke halaman sesuai peran
+  App.registerAction('login', async function () {
+    const email = document.getElementById('login-email').value.trim();
+    const pass = document.getElementById('login-password').value;
+    const remember = document.getElementById('login-remember').checked;
+    const btn = document.querySelector('#form-login button[type=submit]');
+    btn.dataset.label = 'Masuk ke Sistem';
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Memproses...';
+    const watchdog = mulaiWatchdog(btn, 'Permintaan membutuhkan waktu lama. Pastikan XAMPP (Apache + MySQL) aktif, lalu coba lagi.', 'login-alert');
+    try {
+      const hasil = await ApiClient.login(email, pass);
+      App.session.set({ role: hasil.role, nama: hasil.nama, email: hasil.email, token: hasil.token, page: hasil.page }, remember);
+      App.toast('Berhasil masuk! Peran: ' + hasil.role + '. Mengarahkan...', 'success');
+      setTimeout(function () { window.location.href = hasil.page; }, 800);
+    } catch (err) {
+      const info = err.errors || {};
+      const retry = info.retryAfter || err.retryAfter || 0;
+      const locked = info.locked || err.status === 429;
+      if (locked && retry > 0) {
+        // Langsung tampilkan hitung mundur 15 detik pada percobaan yang memicu kunci
+        try {
+          mulaiKunciLogin(retry);
+        } catch (lockErr) {
+          loginLocked = false;
+          showAlert('login-alert', 'Terlalu banyak percobaan masuk. Silakan tunggu sejenak sebelum mencoba lagi.', 'error');
+        }
+      } else {
+        let pesan = err.message || 'Gagal masuk.';
+        if (info.attempts && info.remaining != null && info.remaining > 0) {
+          pesan += ' (Percobaan salah ke-' + info.attempts + '. Sisa ' + info.remaining + ' percobaan sebelum dikunci 15 detik.)';
+        }
+        showAlert('login-alert', pesan, 'error');
+        App.toast(pesan, 'error');
+      }
+    } finally {
+      hentiWatchdog(watchdog);
+      if (!loginLocked) {
+        btn.disabled = false;
+        btn.textContent = btn.dataset.label || 'Masuk ke Sistem';
+      }
+    }
+  });
+
+  // Lupa kata sandi
+  App.registerAction('forgot', async function () {
+    const email = document.getElementById('forgot-email').value.trim();
+    if (!email) { showAlert('forgot-alert', 'Silakan masukkan alamat email.', 'error'); return; }
+    const btn = document.querySelector('#form-forgot button[type=submit]');
+    btn.dataset.label = 'Kirim Tautan Reset';
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Mengirim...';
+    const watchdog = mulaiWatchdog(btn, 'Permintaan membutuhkan waktu lama. Pastikan XAMPP (Apache + MySQL) aktif, lalu coba lagi.', 'forgot-alert');
+    try {
+      const hasil = await ApiClient.lupaPassword(email);
+      showAlert('forgot-alert', hasil.pesan + '<br><br>Cek kotak masuk atau folder Spam. Tautan berlaku selama <strong>1 jam</strong>.', 'success');
+      App.toast('Tautan reset dikirim ke ' + email, 'success');
+      setTimeout(function () { switchTab('login'); }, 4000);
+    } catch (err) {
+      showAlert('forgot-alert', err.message, 'error');
+    } finally {
+      hentiWatchdog(watchdog);
+      btn.disabled = false;
+      btn.textContent = btn.dataset.label || 'Kirim Tautan Reset';
+    }
+  });
+
+  // Register — hanya untuk Pengguna
+  App.registerAction('register', async function () {
+    const pass = document.getElementById('reg-password').value;
+    const pass2 = document.getElementById('reg-password2').value;
+    if (pass !== pass2) { App.toast('Konfirmasi kata sandi tidak cocok.', 'error'); return; }
+    if (pass.length < 8) { App.toast('Kata sandi minimal 8 karakter.', 'error'); return; }
+    const btn = document.querySelector('#form-register button[type=submit]');
+    btn.dataset.label = 'Buat Akun Pengguna';
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Membuat akun...';
+    const watchdog = mulaiWatchdog(btn, 'Permintaan membutuhkan waktu lama. Pastikan XAMPP (Apache + MySQL) aktif, lalu coba lagi.', null);
+    try {
+      await ApiClient.register({
+        nama: document.getElementById('reg-nama').value,
+        email: document.getElementById('reg-email').value,
+        telepon: document.getElementById('reg-telepon').value,
+        password: pass
+      });
+      App.toast('Akun berhasil dibuat! Silakan masuk.', 'success');
+      switchTab('login');
+    } catch (err) {
+      App.toast(err.message, 'error');
+    } finally {
+      hentiWatchdog(watchdog);
+      btn.disabled = false;
+      btn.textContent = btn.dataset.label || 'Buat Akun Pengguna';
+    }
+  });
+
+  // ===== Pre-fill: jika "Ingat saya" aktif, isi email otomatis & centang checkbox =====
+  (function prefillRemembered() {
+    const emailDiingat = App.session.getRememberedEmail();
+    if (emailDiingat) {
+      const inputEmail = document.getElementById('login-email');
+      const cbRemember = document.getElementById('login-remember');
+      if (inputEmail) inputEmail.value = emailDiingat;
+      if (cbRemember) cbRemember.checked = true;
+    }
+  })();
+
+  // ===== Tombol mata: lihat / sembunyikan kata sandi (semua field password) =====
+  const ICON_MATA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const ICON_MATA_TUTUP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('.toggle-pass');
+    if (!btn) return;
+    const input = document.getElementById(btn.getAttribute('data-toggle-pass'));
+    if (!input) return;
+    const sedangTerlihat = input.type === 'text';
+    input.type = sedangTerlihat ? 'password' : 'text';
+    btn.innerHTML = sedangTerlihat ? ICON_MATA : ICON_MATA_TUTUP;
+    btn.setAttribute('aria-label', sedangTerlihat ? 'Lihat kata sandi' : 'Sembunyikan kata sandi');
+  });
+})();
+</script>
+</body>
+</html>

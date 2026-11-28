@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Layanan Kesehatan</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css?v=20261120c">
+<style>
+  /* ===== Dropdown Notifikasi ===== */
+  .notif-wrap{position:relative;}
+  .notif-badge{position:absolute; top:-7px; right:-7px; min-width:18px; height:18px; padding:0 5px; border-radius:999px; background:#e11d48; color:#fff; font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 2px #fff;}
+  .notif-panel{position:absolute; top:calc(100% + 12px); right:0; width:340px; background:#fff; border:1px solid #e2e8f0; border-radius:14px; box-shadow:0 16px 40px rgba(15,23,42,.14); z-index:60; overflow:hidden; display:none; transform-origin:top right; animation:notifPop .18s ease-out;}
+  .notif-panel.open{display:block;}
+  @keyframes notifPop{from{opacity:0; transform:scale(.96) translateY(-4px);} to{opacity:1; transform:scale(1) translateY(0);}}
+  .notif-head{display:flex; align-items:center; justify-content:space-between; padding:13px 15px; border-bottom:1px solid #f1f5f9;}
+  .notif-head-title{font-size:13px; font-weight:800; color:#0f172a;}
+  .notif-mark-all{font-size:11px; font-weight:700; color:#0d9669; cursor:pointer; background:none; border:none;}
+  .notif-mark-all:hover{text-decoration:underline;}
+  .notif-list{max-height:340px; overflow-y:auto;}
+  .notif-item{display:flex; gap:10px; padding:12px 15px; border-bottom:1px solid #f8fafc; cursor:pointer; transition:background .15s;}
+  .notif-item:hover{background:#f8fafc;}
+  .notif-item.unread{background:#f0fdf4;}
+  .notif-icon{width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .notif-body{flex:1; min-width:0;}
+  .notif-title{font-size:12px; font-weight:800; color:#0f172a; line-height:1.35;}
+  .notif-msg{font-size:11px; font-weight:600; color:#64748b; margin-top:2px; line-height:1.4;}
+  .notif-time{font-size:10px; font-weight:700; color:#94a3b8; margin-top:4px;}
+  .notif-dot{width:8px; height:8px; border-radius:50%; background:#e11d48; flex-shrink:0; margin-top:6px;}
+  .notif-empty{padding:28px 15px; text-align:center; font-size:12px; font-weight:700; color:#94a3b8;}
+  .notif-foot{padding:10px 15px; text-align:center; border-top:1px solid #f1f5f9; font-size:11px; font-weight:800; color:#0d9669; cursor:pointer;}
+  .notif-foot:hover{background:#f0fdf4;}
+  /* ===== Hasil Pencarian (chip) ===== */
+  .search-wrap{position:relative;}
+  .search-result-bar{position:absolute; top:calc(100% + 8px); left:0; width:280px; background:#fff; border:1px solid #e2e8f0; border-radius:10px; box-shadow:0 10px 28px rgba(15,23,42,.12); padding:9px 10px; display:none; z-index:55;}
+  .search-result-bar.open{display:block;}
+  .chip-result{display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:999px; font-size:11px; font-weight:800; cursor:pointer; margin-right:6px; border:none; transition:filter .15s;}
+  .chip-result:hover{filter:brightness(.95);}
+  .chip-zero{font-size:11px; font-weight:700; color:#94a3b8; padding:3px 4px;}
+  .search-ket{font-size:10px; font-weight:700; color:#94a3b8; margin-bottom:6px;}
+  /* ===== Dropdown User (Profil) ===== */
+  .user-wrap{position:relative;}
+  .user-avatar-btn{cursor:pointer; transition:transform .15s, box-shadow .15s;}
+  .user-avatar-btn:hover{transform:scale(1.06); box-shadow:0 0 0 3px var(--accent-soft);}
+  .user-panel{position:absolute; top:calc(100% + 12px); right:0; width:260px; background:#fff; border:1px solid #e2e8f0; border-radius:14px; box-shadow:0 16px 40px rgba(15,23,42,.14); z-index:60; overflow:hidden; display:none; transform-origin:top right; animation:notifPop .18s ease-out;}
+  .user-panel.open{display:block;}
+  .user-panel-head{padding:16px 15px; display:flex; align-items:center; gap:12px; background:linear-gradient(135deg, #0d9669 0%, #0f766e 100%);}
+  .user-panel-avatar{width:44px; height:44px; border-radius:50%; background:#fff; color:#0d9669; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:15px; flex-shrink:0;}
+  .user-panel-name{color:#fff; font-weight:800; font-size:13px; line-height:1.3;}
+  .user-panel-email{color:#a7f3d0; font-size:11px; font-weight:600; margin-top:1px;}
+  .user-panel-role{display:inline-block; margin-top:4px; font-size:10px; font-weight:800; padding:2px 8px; border-radius:999px; background:rgba(255,255,255,.2); color:#fff;}
+  .user-panel-menu{padding:6px;}
+  .user-panel-item{display:flex; align-items:center; gap:10px; padding:10px 10px; border-radius:9px; font-size:12px; font-weight:700; color:#334155; cursor:pointer; transition:background .15s;}
+  .user-panel-item:hover{background:#f0fdf4; color:#0d9669;}
+  .user-panel-item.danger:hover{background:#fef2f2; color:#dc2626;}
+  .user-panel-divider{height:1px; background:#f1f5f9; margin:4px 6px;}
+  /* ===== Halaman Profil ===== */
+  .profil-cover{height:120px; border-radius:14px 14px 0 0; background:linear-gradient(120deg, #0d9669 0%, #0f766e 55%, #14b8a6 100%); position:relative; overflow:hidden;}
+  .profil-cover::after{content:''; position:absolute; inset:0; background:radial-gradient(circle at 80% 20%, rgba(255,255,255,.18), transparent 50%);}
+  .profil-avatar-lg{width:96px; height:96px; border-radius:50%; background:#fff; border:4px solid #fff; box-shadow:0 8px 24px rgba(15,23,42,.18); display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:900; color:#0d9669; margin-top:-48px; position:relative; z-index:2;}
+  .info-row{display:flex; align-items:flex-start; gap:12px; padding:11px 0; border-bottom:1px dashed #e2e8f0;}
+  .info-row:last-child{border-bottom:none;}
+  .info-icon{width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .info-label{font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:#94a3b8;}
+  .info-value{font-size:13px; font-weight:800; color:#0f172a; margin-top:2px; word-break:break-all;}
+  .aktivitas-item{display:flex; gap:10px; padding:10px 0; border-bottom:1px dashed #e2e8f0;}
+  .aktivitas-item:last-child{border-bottom:none;}
+  .aktivitas-dot{width:8px; height:8px; border-radius:50%; margin-top:6px; flex-shrink:0;}
+</style>
+</head>
+<body class="tema-admin">
+<div class="flex" style="height:100vh; overflow:hidden;">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="hidden md:flex flex-col" style="width:240px; background:var(--sidebar); flex-shrink:0; overflow-y:auto;">
+    <div class="px-5 py-5 flex items-center gap-2.5" style="border-bottom:1px solid rgba(255,255,255,.08);">
+      <img src="assets/img/logo.png?v=20261120c" alt="Logo Layanan Kesehatan" class="logo-img-sm" style="height:36px;">
+      <div>
+        <div class="text-white font-extrabold text-base leading-tight">Layanan Kesehatan</div>
+        <div class="text-[10px] font-bold" style="color:#34d399;">SUPER ADMIN</div>
+      </div>
+    </div>
+    <nav id="sidebar-menu" class="flex-1 py-4 px-3 space-y-1">
+      <div class="menu-item active" data-page="dashboard" data-title="Dashboard">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </div>
+      <div class="menu-item" data-page="akun" data-title="Kelola Akun Pengguna">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Kelola Akun
+      </div>
+      <div class="menu-item" data-page="kriteria" data-title="Kriteria Penentuan Prioritas">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        Kriteria Prioritas
+      </div>
+      <div class="menu-item" data-page="kategori" data-title="Kategori Hasil Klasifikasi">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        Kategori Prioritas
+      </div>
+      <div class="menu-item" data-page="training" data-title="Training & Evaluasi Model">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/><circle cx="18" cy="18" r="3"/></svg>
+        Training &amp; Evaluasi
+      </div>
+      <div class="menu-item" data-page="riwayat" data-title="Riwayat Klasifikasi">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Riwayat Klasifikasi
+      </div>
+      <div class="menu-item" data-page="laporan" data-title="Laporan">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Laporan
+      </div>
+    </nav>
+    <div class="p-4 flex items-center gap-2.5" style="border-top:1px solid rgba(255,255,255,.08);">
+      <div id="sidebar-avatar" class="w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-extrabold cursor-pointer hover:scale-110 transition-transform" style="background:var(--accent);" title="Lihat profil">SA</div>
+      <div class="flex-1 min-w-0">
+        <div id="sidebar-footer-nama" class="text-white font-bold text-xs truncate">Admin Pusat</div>
+        <div id="sidebar-footer-email" class="text-[10px] font-semibold" style="color:#64748b;">superadmin@layanan-kesehatan.id</div>
+      </div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" style="cursor:pointer;" data-action="logout"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="flex-1 flex flex-col min-w-0 min-h-0">
+    <header class="bg-white px-5 py-3.5 flex items-center justify-between gap-3 flex-wrap" style="border-bottom:1px solid var(--border);">
+      <div>
+        <h1 id="page-title" class="text-base font-extrabold" style="color:var(--text);">Dashboard</h1>
+        <div class="text-[11px] font-semibold" style="color:var(--muted);">Layanan Kesehatan &middot; Super Admin</div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="search-wrap hidden sm:block">
+          <input id="search-input" class="input-field" style="width:220px; padding-left:2rem;" placeholder="Cari data..." autocomplete="off">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" style="position:absolute; left:.65rem; top:50%; transform:translateY(-50%);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <div id="search-result-bar" class="search-result-bar">
+            <div class="search-ket">Hasil pencarian (klik untuk buka)</div>
+            <span id="chip-akun"></span>
+            <span id="chip-riwayat"></span>
+            <span id="chip-zero" class="chip-zero"></span>
+          </div>
+        </div>
+        <div class="notif-wrap" id="notif-wrap">
+          <div id="notif-trigger" class="relative cursor-pointer p-1 rounded-lg hover:bg-slate-100 transition-colors">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="notif-badge" class="notif-badge">0</span>
+          </div>
+          <div id="notif-panel" class="notif-panel">
+            <div class="notif-head">
+              <span class="notif-head-title">Notifikasi</span>
+              <button class="notif-mark-all" id="notif-mark-all">Tandai semua dibaca</button>
+            </div>
+            <div class="notif-list" id="notif-list"></div>
+          </div>
+        </div>
+        <div class="user-wrap" id="user-wrap">
+          <div id="user-avatar-btn" class="user-avatar-btn w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-extrabold" style="background:var(--accent);" title="Akun &amp; Profil">SA</div>
+          <div id="user-panel" class="user-panel">
+            <div class="user-panel-head">
+              <div class="user-panel-avatar">SA</div>
+              <div class="min-w-0">
+                <div class="user-panel-name" id="up-name">Admin Pusat</div>
+                <div class="user-panel-email" id="up-email">superadmin@layanan-kesehatan.id</div>
+                <span class="user-panel-role">SUPER ADMIN</span>
+              </div>
+            </div>
+            <div class="user-panel-menu">
+              <div class="user-panel-item" data-action="buka-profil">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Profil Saya
+              </div>
+              <div class="user-panel-item" data-action="edit-profil">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                Edit Profil
+              </div>
+              <div class="user-panel-divider"></div>
+              <div class="user-panel-item danger" data-action="logout">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Keluar
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 p-5 overflow-auto" style="background:var(--bg);">
+      <!-- ===== DASHBOARD ===== -->
+      <section id="sec-dashboard" class="admin-section fade-in">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+          <div class="stat-card">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wide" style="color:var(--muted);">Total Akun</span>
+              <div class="icon-tile" style="background:var(--accent-soft);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+            </div>
+            <div id="stat-total-akun" class="text-2xl font-extrabold">0</div>
+            <div class="text-[11px] font-bold mt-0.5" style="color:var(--accent);">dari database</div>
+          </div>
+          <div class="stat-card">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wide" style="color:var(--muted);">Total Permintaan</span>
+              <div class="icon-tile" style="background:var(--accent2-soft);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent2)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            </div>
+            <div id="stat-total-permintaan" class="text-2xl font-extrabold">0</div>
+            <div class="text-[11px] font-bold mt-0.5" style="color:var(--accent);">dari database</div>
+          </div>
+          <div class="stat-card">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wide" style="color:var(--muted);">Akurasi Model</span>
+              <div class="icon-tile" style="background:var(--accent-soft);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+            </div>
+            <div class="text-2xl font-extrabold" style="color:var(--accent);" data-model-metric="akurasi">0%</div>
+            <div class="text-[11px] font-bold mt-0.5" style="color:var(--muted);" data-model-summary>Belum dilatih</div>
+          </div>
+          <div class="stat-card">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wide" style="color:var(--muted);">Kategori Aktif</span>
+              <div class="icon-tile" style="background:var(--accent2-soft);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent2)" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/></svg></div>
+            </div>
+            <div class="text-2xl font-extrabold">3</div>
+            <div class="text-[11px] font-semibold mt-0.5" style="color:var(--muted);">Tinggi / Sedang / Rendah</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+          <div class="panel lg:col-span-2">
+            <div class="flex items-center justify-between mb-3">
+              <div class="text-sm font-extrabold">Tren Permintaan Pelayanan (7 Hari)</div>
+              <span class="badge" style="background:var(--accent-soft); color:var(--accent);">7 hari terakhir</span>
+            </div>
+            <svg viewBox="0 0 600 220" style="width:100%; height:220px;">
+              <defs>
+                <linearGradient id="gradArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0d9669" stop-opacity="0.25"/>
+                  <stop offset="100%" stop-color="#0d9669" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <line x1="40" y1="20" x2="40" y2="190" stroke="#e2e8f0" stroke-width="1"/>
+              <line x1="40" y1="190" x2="580" y2="190" stroke="#e2e8f0" stroke-width="1"/>
+              <line x1="40" y1="148" x2="580" y2="148" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="4"/>
+              <line x1="40" y1="105" x2="580" y2="105" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="4"/>
+              <line x1="40" y1="63" x2="580" y2="63" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="4"/>
+              <text x="30" y="194" font-size="10" fill="#94a3b8" text-anchor="end" font-weight="700">0</text>
+              <text x="30" y="152" font-size="10" fill="#94a3b8" text-anchor="end" font-weight="700">10</text>
+              <text x="30" y="109" font-size="10" fill="#94a3b8" text-anchor="end" font-weight="700">20</text>
+              <text x="30" y="67" font-size="10" fill="#94a3b8" text-anchor="end" font-weight="700">30</text>
+              <path d="M60,148 L140,105 L220,127 L300,63 L380,80 L460,42 L540,55 L540,190 L60,190 Z" fill="url(#gradArea)"/>
+              <polyline points="60,148 140,105 220,127 300,63 380,80 460,42 540,55" fill="none" stroke="#0d9669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="60" cy="148" r="4" fill="#fff" stroke="#0d9669" stroke-width="2"/>
+              <circle cx="140" cy="105" r="4" fill="#fff" stroke="#0d9669" stroke-width="2"/>
+              <circle cx="220" cy="127" r="4" fill="#fff" stroke="#0d9669" stroke-width="2"/>
+              <circle cx="300" cy="63" r="4" fill="#fff" stroke="#0d9669" stroke-width="2"/>
+              <circle cx="380" cy="80" r="4" fill="#fff" stroke="#0d9669" stroke-width="2"/>
+              <circle cx="460" cy="42" r="4" fill="#fff" stroke="#0d9669" stroke-width="2"/>
+              <circle cx="540" cy="55" r="5" fill="#0d9669" stroke="#fff" stroke-width="2"/>
+              <text x="60" y="208" font-size="10" fill="#94a3b8" text-anchor="middle" font-weight="700">Sen</text>
+              <text x="140" y="208" font-size="10" fill="#94a3b8" text-anchor="middle" font-weight="700">Sel</text>
+              <text x="220" y="208" font-size="10" fill="#94a3b8" text-anchor="middle" font-weight="700">Rab</text>
+              <text x="300" y="208" font-size="10" fill="#94a3b8" text-anchor="middle" font-weight="700">Kam</text>
+              <text x="380" y="208" font-size="10" fill="#94a3b8" text-anchor="middle" font-weight="700">Jum</text>
+              <text x="460" y="208" font-size="10" fill="#94a3b8" text-anchor="middle" font-weight="700">Sab</text>
+              <text x="540" y="208" font-size="10" fill="#94a3b8" text-anchor="middle" font-weight="700">Min</text>
+              <text x="540" y="32" font-size="11" fill="#0d9669" text-anchor="middle" font-weight="800">30</text>
+            </svg>
+          </div>
+          <div class="panel">
+            <div class="text-sm font-extrabold mb-3">Performa Model Decision Tree</div>
+            <div class="space-y-3.5">
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="font-bold" style="color:var(--muted);">Akurasi</span><span class="font-extrabold" data-model-metric="akurasi">0%</span></div>
+                <div class="bar-track"><div class="bar-fill" data-model-bar="akurasi" style="width:0%; background:var(--accent);"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="font-bold" style="color:var(--muted);">Presisi</span><span class="font-extrabold" data-model-metric="presisi">0%</span></div>
+                <div class="bar-track"><div class="bar-fill" data-model-bar="presisi" style="width:0%; background:#14b8a6;"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="font-bold" style="color:var(--muted);">Recall / Sensitivitas</span><span class="font-extrabold" data-model-metric="sensitivitas">0%</span></div>
+                <div class="bar-track"><div class="bar-fill" data-model-bar="sensitivitas" style="width:0%; background:#0ea5e9;"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="font-bold" style="color:var(--muted);">F1-Score</span><span class="font-extrabold" data-model-metric="skor_f1">0%</span></div>
+                <div class="bar-track"><div class="bar-fill" data-model-bar="skor_f1" style="width:0%; background:var(--accent2);"></div></div>
+              </div>
+            </div>
+            <div class="mt-4 p-3 rounded-lg text-[11px] font-bold" style="background:var(--accent-soft); color:var(--accent);">
+              <span data-model-summary>Model belum dilatih.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="flex items-center justify-between mb-3">
+            <div class="text-sm font-extrabold">Klasifikasi Terbaru</div>
+            <button class="btn-ghost" data-action="navigasi" data-page="riwayat">Lihat Semua</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table>
+              <thead><tr><th>Pasien</th><th>Jenis Layanan</th><th>Spesialis Dokter</th><th>Waktu Tunggu</th><th>Hasil Prioritas</th><th>Petugas</th><th>Status</th></tr></thead>
+              <tbody id="klasifikasi-terbaru-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== KELOLA AKUN ===== -->
+      <section id="sec-akun" class="admin-section hidden fade-in">
+        <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+          <div class="text-sm font-extrabold">Daftar Akun Pengguna (<span id="jml-akun">0</span>)</div>
+          <button id="btn-tambah-akun" class="btn-accent">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Tambah Akun
+          </button>
+        </div>
+        <div class="panel">
+          <div class="overflow-x-auto">
+            <table id="tabel-akun">
+              <thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Status</th><th>Bergabung</th><th>Aksi</th></tr></thead>
+              <tbody id="akun-body"></tbody>
+            </table>
+          </div>
+          <div class="flex items-center justify-between mt-4 text-[11px] font-bold" style="color:var(--muted);">
+            <span id="akun-footer-teks">Menampilkan 0 akun</span>
+            <div class="flex gap-1">
+              <button class="btn-ghost" style="padding:.3rem .7rem;">Sebelumnya</button>
+              <button class="btn-accent" style="padding:.3rem .7rem;">1</button>
+              <button class="btn-ghost" style="padding:.3rem .7rem;">2</button>
+              <button class="btn-ghost" style="padding:.3rem .7rem;">3</button>
+              <button class="btn-ghost" style="padding:.3rem .7rem;">Berikutnya</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== KRITERIA ===== -->
+      <section id="sec-kriteria" class="admin-section hidden fade-in">
+        <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+          <div class="text-sm font-extrabold">Fitur model: umur, jenis kelamin, tekanan sistolik/diastolik, nadi, suhu, gejala, dan kondisi</div>
+        </div>
+        <p class="text-xs text-amber-700 mb-4">Bobot aturan manual di bawah adalah rancangan lama dan tidak digunakan oleh model ML.</p>
+        <div id="grid-kriteria" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <div class="panel">
+            <div class="flex items-center gap-3 mb-2">
+              <div class="icon-tile" style="background:var(--accent-soft);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></div>
+              <div class="flex-1"><div class="font-extrabold text-sm">Jenis Layanan</div><div class="text-[11px] font-semibold" style="color:var(--muted);">Kategori layanan yang dibutuhkan pasien</div></div>
+              <span class="badge" style="background:var(--accent-soft); color:var(--accent);">Bobot 35%</span>
+            </div>
+            <div class="text-[11px] font-bold mt-2" style="color:var(--muted);">Nilai: Rawat Darurat, Rawat Inap, Rawat Jalan, Konsultasi, Laboratorium</div>
+          </div>
+          <div class="panel">
+            <div class="flex items-center gap-3 mb-2">
+              <div class="icon-tile" style="background:var(--accent2-soft);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent2)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+              <div class="flex-1"><div class="font-extrabold text-sm">Waktu Tunggu</div><div class="text-[11px] font-semibold" style="color:var(--muted);">Lama waktu menunggu sejak pendaftaran</div></div>
+              <span class="badge" style="background:var(--accent-soft); color:var(--accent);">Bobot 30%</span>
+            </div>
+            <div class="text-[11px] font-bold mt-2" style="color:var(--muted);">Nilai: &lt;15 mnt, 15–30 mnt, 30–60 mnt, &gt;60 mnt</div>
+          </div>
+          <div class="panel">
+            <div class="flex items-center gap-3 mb-2">
+              <div class="icon-tile" style="background:#e0f2fe;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0369a1" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg></div>
+              <div class="flex-1"><div class="font-extrabold text-sm">Kelengkapan Administrasi</div><div class="text-[11px] font-semibold" style="color:var(--muted);">Ketersediaan berkas &amp; data pendukung</div></div>
+              <span class="badge" style="background:var(--accent-soft); color:var(--accent);">Bobot 20%</span>
+            </div>
+            <div class="text-[11px] font-bold mt-2" style="color:var(--muted);">Nilai: Lengkap, Sebagian, Belum Lengkap</div>
+          </div>
+          <div class="panel">
+            <div class="flex items-center gap-3 mb-2">
+              <div class="icon-tile" style="background:#fce7f3;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#be185d" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+              <div class="flex-1"><div class="font-extrabold text-sm">Kategori Kebutuhan</div><div class="text-[11px] font-semibold" style="color:var(--muted);">Tingkat kegawatan sesuai ketentuan fasilitas</div></div>
+              <span class="badge" style="background:var(--accent-soft); color:var(--accent);">Bobot 15%</span>
+            </div>
+            <div class="text-[11px] font-bold mt-2" style="color:var(--muted);">Nilai: Gawat Darurat, Prioritas, Rutin</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="text-sm font-extrabold mb-2">Bobot aturan lama (tidak digunakan CART)</div>
+          <div id="barchart-kriteria" class="flex items-end gap-3" style="height:140px;">
+            <div class="flex-1 flex flex-col items-center justify-end h-full"><div style="width:100%; height:35%; background:var(--accent); border-radius:.5rem .5rem 0 0;"></div><span class="text-[10px] font-extrabold mt-1.5" style="color:var(--muted);">Jenis Layanan</span><span class="text-xs font-extrabold">35%</span></div>
+            <div class="flex-1 flex flex-col items-center justify-end h-full"><div style="width:100%; height:30%; background:#14b8a6; border-radius:.5rem .5rem 0 0;"></div><span class="text-[10px] font-extrabold mt-1.5" style="color:var(--muted);">Waktu Tunggu</span><span class="text-xs font-extrabold">30%</span></div>
+            <div class="flex-1 flex flex-col items-center justify-end h-full"><div style="width:100%; height:20%; background:#0ea5e9; border-radius:.5rem .5rem 0 0;"></div><span class="text-[10px] font-extrabold mt-1.5" style="color:var(--muted);">Administrasi</span><span class="text-xs font-extrabold">20%</span></div>
+            <div class="flex-1 flex flex-col items-center justify-end h-full"><div style="width:100%; height:15%; background:var(--accent2); border-radius:.5rem .5rem 0 0;"></div><span class="text-[10px] font-extrabold mt-1.5" style="color:var(--muted);">Kebutuhan</span><span class="text-xs font-extrabold">15%</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== KATEGORI ===== -->
+      <section id="sec-kategori" class="admin-section hidden fade-in">
+        <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+          <div class="text-sm font-extrabold">Kategori Hasil Klasifikasi (<span id="jml-kategori">3</span> kategori)</div>
+          <button class="btn-accent" data-action="tambah-kategori"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Tambah Kategori</button>
+        </div>
+        <div id="grid-kategori" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div class="panel" style="border-top:4px solid #dc2626;">
+            <div class="flex items-center justify-between mb-2">
+              <span class="badge" style="background:#fee2e2; color:#b91c1c; font-size:.75rem; padding:.3rem .8rem;">PRIORITAS TINGGI</span>
+            </div>
+            <div id="jumlah-prioritas-TINGGI" class="text-3xl font-extrabold" style="color:#b91c1c;">-</div>
+            <div class="text-[11px] font-bold mb-3" style="color:var(--muted);">data terklasifikasi</div>
+            <p class="text-xs font-semibold leading-relaxed" style="color:#475569;">Kasus dengan kebutuhan segera dan jenis layanan darurat. Didahulukan dalam pelayanan.</p>
+          </div>
+          <div class="panel" style="border-top:4px solid #d97706;">
+            <div class="flex items-center justify-between mb-2">
+              <span class="badge" style="background:#ffedd5; color:#c2410c; font-size:.75rem; padding:.3rem .8rem;">PRIORITAS SEDANG</span>
+            </div>
+            <div id="jumlah-prioritas-SEDANG" class="text-3xl font-extrabold" style="color:#c2410c;">-</div>
+            <div class="text-[11px] font-bold mb-3" style="color:var(--muted);">data terklasifikasi</div>
+            <p class="text-xs font-semibold leading-relaxed" style="color:#475569;">Kasus rutin dengan administrasi lengkap, dilayani setelah kategori tinggi selesai.</p>
+          </div>
+          <div class="panel" style="border-top:4px solid #059669;">
+            <div class="flex items-center justify-between mb-2">
+              <span class="badge" style="background:#dcfce7; color:#15803d; font-size:.75rem; padding:.3rem .8rem;">PRIORITAS RENDAH</span>
+            </div>
+            <div id="jumlah-prioritas-RENDAH" class="text-3xl font-extrabold" style="color:#15803d;">-</div>
+            <div class="text-[11px] font-bold mb-3" style="color:var(--muted);">data terklasifikasi</div>
+            <p class="text-xs font-semibold leading-relaxed" style="color:#475569;">Kasus non-darurat dengan waktu tunggu rendah, dapat dijadwalkan pada sesi berikutnya.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TRAINING ===== -->
+      <section id="sec-training" class="admin-section hidden fade-in">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+          <!-- ===== Kartu: Pembagian Dataset ===== -->
+          <div class="panel">
+            <div class="text-sm font-extrabold mb-4">Pembagian Dataset</div>
+
+            <div class="mb-4">
+              <div class="flex justify-between items-center mb-1.5">
+                <span class="text-xs font-bold" style="color:var(--text);">Data Training</span>
+                <span class="text-xs font-extrabold" data-model-count="latih" style="color:#16a34a;">-</span>
+              </div>
+              <div class="bar-track" style="height:15px;">
+                <div class="bar-fill split-bar" data-model-split="latih" style="width:0%; background:#16a34a;">
+                  <span class="split-pct" data-split-label="latih"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <div class="flex justify-between items-center mb-1.5">
+                <span class="text-xs font-bold" style="color:var(--text);">Data Testing</span>
+                <span class="text-xs font-extrabold" data-model-count="uji" style="color:#d97706;">-</span>
+              </div>
+              <div class="bar-track" style="height:15px;">
+                <div class="bar-fill split-bar" data-model-split="uji" style="width:0%; background:#d97706;">
+                  <span class="split-pct" data-split-label="uji"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-[11px] font-semibold" data-model-total style="color:var(--muted);">Total dataset: -</div>
+
+            <button class="btn-accent w-full justify-center mt-4" style="padding:.75rem;" data-action="mulai-training">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              Mulai Training Model
+            </button>
+          </div>
+
+          <!-- ===== Kartu: Confusion Matrix ===== -->
+          <div class="panel">
+            <div class="text-sm font-extrabold mb-3">Confusion Matrix (Data Testing: <span data-model-test-count>0</span>)</div>
+            <table class="cm-table">
+              <thead>
+                <tr>
+                  <th style="text-align:left;"></th>
+                  <th class="cm-head cm-head-t">PRED. 1</th>
+                  <th class="cm-head cm-head-s">PRED. 2</th>
+                  <th class="cm-head cm-head-s">PRED. 3</th>
+                  <th class="cm-head cm-head-r">PRED. 4</th>
+                </tr>
+              </thead>
+              <tbody data-model-confusion-matrix></tbody>
+            </table>
+            <div class="mt-3 grid grid-cols-2 gap-2">
+              <div class="cm-pill cm-pill-akurasi">Akurasi: <span data-model-metric="akurasi">0%</span></div>
+              <div class="cm-pill cm-pill-error">Error: <span data-model-error-pct>-</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Kartu: Metrik Evaluasi Model ===== -->
+        <div class="panel">
+          <div class="text-sm font-extrabold mb-4">Metrik Evaluasi Model</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-4">
+            <div>
+              <div class="flex justify-between items-center text-xs mb-1.5">
+                <span class="font-semibold" style="color:var(--muted);">Akurasi (Accuracy)</span>
+                <span class="font-extrabold" data-model-metric="akurasi">0%</span>
+              </div>
+              <div class="bar-track" style="height:9px;"><div class="bar-fill" data-model-bar="akurasi" style="width:0%; background:#16a34a;"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between items-center text-xs mb-1.5">
+                <span class="font-semibold" style="color:var(--muted);">Presisi (Precision)</span>
+                <span class="font-extrabold" data-model-metric="presisi">0%</span>
+              </div>
+              <div class="bar-track" style="height:9px;"><div class="bar-fill" data-model-bar="presisi" style="width:0%; background:#14b8a6;"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between items-center text-xs mb-1.5">
+                <span class="font-semibold" style="color:var(--muted);">Sensitivitas (Recall)</span>
+                <span class="font-extrabold" data-model-metric="sensitivitas">0%</span>
+              </div>
+              <div class="bar-track" style="height:9px;"><div class="bar-fill" data-model-bar="sensitivitas" style="width:0%; background:#0ea5e9;"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between items-center text-xs mb-1.5">
+                <span class="font-semibold" style="color:var(--muted);">Skor-F1</span>
+                <span class="font-extrabold" data-model-metric="skor_f1">0%</span>
+              </div>
+              <div class="bar-track" style="height:9px;"><div class="bar-fill" data-model-bar="skor_f1" style="width:0%; background:#d96843;"></div></div>
+            </div>
+          </div>
+          <div class="model-status-strip">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span data-model-status-text>Model Decision Tree (CART) &middot; Status: <b>Belum dilatih</b></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== RIWAYAT ===== -->
+      <section id="sec-riwayat" class="admin-section hidden fade-in">
+        <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+          <div class="text-sm font-extrabold">Riwayat Hasil Klasifikasi</div>
+          <div class="flex gap-2 flex-wrap">
+            <select id="filter-spesialis-riwayat" class="input-field" style="width:auto;" data-filter="tabel-riwayat-admin">
+              <option value="semua">Semua Spesialis</option>
+              <option value="bedah">Bedah Umum</option><option value="gigi">Kesehatan Gigi &amp; Mulut</option>
+              <option value="dalam">Penyakit Dalam</option><option value="anak">Kesehatan Anak</option>
+              <option value="kulit">Kulit &amp; Kelamin</option><option value="jantung">Jantung &amp; Pembuluh Darah</option>
+              <option value="saraf">Saraf</option><option value="mata">Mata</option>
+              <option value="tulang">Tulang &amp; Persendian</option><option value="jiwa">Kesehatan Jiwa</option>
+              <option value="obgyn">Kandungan &amp; Kebidanan</option><option value="tht">Telinga Hidung Tenggorokan</option>
+              <option value="umum">Dokter Umum</option>
+            </select>
+            <select class="input-field" style="width:auto;"><option>Semua Prioritas</option><option>Tinggi</option><option>Sedang</option><option>Rendah</option></select>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="overflow-x-auto">
+            <table id="tabel-riwayat-admin">
+              <thead><tr><th>Tanggal</th><th>Pasien</th><th>Jenis Layanan</th><th>Spesialis Dokter</th><th>Waktu Tunggu</th><th>Admin</th><th>Hasil Prioritas</th><th>Petugas</th><th>Validasi</th></tr></thead>
+              <tbody id="riwayat-admin-body"></tbody>
+            </table>
+          </div>
+          <div class="mt-4 flex justify-start">
+            <button class="btn-ghost" data-action="export-csv">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export CSV
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== LAPORAN ===== -->
+      <section id="sec-laporan" class="admin-section hidden fade-in">
+        <div class="text-sm font-extrabold mb-4">Laporan &amp; Pengujian Fungsional</div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+          <div class="panel"><div class="icon-tile mb-2" style="background:var(--accent-soft);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><div class="font-extrabold text-sm">Pengujian CRUD</div><div class="text-[11px] font-semibold mt-1" style="color:var(--muted);">Semua fungsi tambah, lihat, ubah, hapus berjalan normal pada 5 entitas data.</div><div class="badge mt-2" style="background:#dcfce7; color:#15803d;">Lulus 100%</div></div>
+          <div class="panel"><div class="icon-tile mb-2" style="background:#e0f2fe;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0369a1" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div class="font-extrabold text-sm">Pengujian Hak Akses</div><div class="text-[11px] font-semibold mt-1" style="color:var(--muted);">Ketepatan wewenang sesuai peran: Super Admin, Petugas Kesehatan, Pengguna Layanan.</div><div class="badge mt-2" style="background:#dcfce7; color:#15803d;">Lulus 100%</div></div>
+          <div class="panel"><div class="icon-tile mb-2" style="background:var(--accent2-soft);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent2)" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="font-extrabold text-sm">Kesesuaian Klasifikasi</div><div class="text-[11px] font-semibold mt-1" style="color:var(--muted);">Hasil pengelompokan sesuai kriteria yang telah ditetapkan &amp; divalidasi.</div><div class="badge mt-2" style="background:#dcfce7; color:#15803d;">Lulus -</div></div>
+        </div>
+        <div class="panel">
+          <div class="text-sm font-extrabold mb-3">Ringkasan Laporan (data real)</div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+            <div class="p-3 rounded-lg" style="background:var(--bg);"><div class="text-xl font-extrabold" style="color:var(--accent);" id="stat-total-req">-</div><div class="text-[10px] font-bold" style="color:var(--muted);">Total Permintaan</div></div>
+            <div class="p-3 rounded-lg" style="background:var(--bg);"><div class="text-xl font-extrabold" style="color:#7c3aed;" id="stat-total-lap">-</div><div class="text-[10px] font-bold" style="color:var(--muted);">Total Laporan</div></div>
+            <div class="p-3 rounded-lg" style="background:var(--bg);"><div class="text-xl font-extrabold" style="color:#0891b2;" id="stat-user-terlapor">-</div><div class="text-[10px] font-bold" style="color:var(--muted);">User Terlapor</div></div>
+            <div class="p-3 rounded-lg" style="background:var(--bg);"><div class="text-xl font-extrabold" style="color:#dc2626;" id="stat-prioritas-TINGGI">-</div><div class="text-[10px] font-bold" style="color:var(--muted);">Prioritas Tinggi</div></div>
+            <div class="p-3 rounded-lg" style="background:var(--bg);"><div class="text-xl font-extrabold" style="color:#c2410c;" id="stat-prioritas-SEDANG">-</div><div class="text-[10px] font-bold" style="color:var(--muted);">Prioritas Sedang</div></div>
+            <div class="p-3 rounded-lg" style="background:var(--bg);"><div class="text-xl font-extrabold" style="color:#059669;" id="stat-prioritas-RENDAH">-</div><div class="text-[10px] font-bold" style="color:var(--muted);">Prioritas Rendah</div></div>
+          </div>
+          <button class="btn-accent mt-4" data-action="unduh-pdf">Unduh Laporan PDF</button>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL TAMBAH AKUN -->
+<div id="modal-akun" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="flex items-center justify-between mb-4">
+      <div id="akun-modal-title" class="text-base font-extrabold">Tambah Akun Baru</div>
+      <button id="modal-close" class="btn-ghost" style="padding:.3rem .6rem;">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="space-y-3">
+      <div><label class="text-[11px] font-extrabold block mb-1" style="color:var(--muted);">Nama Lengkap</label><input id="akun-nama" class="input-field" placeholder="Masukkan nama..."></div>
+      <div><label class="text-[11px] font-extrabold block mb-1" style="color:var(--muted);">Email</label><input id="akun-email" class="input-field" placeholder="email@contoh.com"></div>
+      <div><label class="text-[11px] font-extrabold block mb-1" style="color:var(--muted);">Password</label><input id="akun-password" type="password" class="input-field" placeholder="••••••••"></div>
+      <div><label class="text-[11px] font-extrabold block mb-1" style="color:var(--muted);">Peran</label>
+        <select id="akun-peran" class="input-field"><option>Super Admin</option><option>Petugas Kesehatan</option><option>Pengguna Layanan</option></select>
+      </div>
+    </div>
+    <div class="flex gap-2 mt-5">
+      <button id="modal-cancel" class="btn-ghost flex-1 justify-center">Batal</button>
+      <button class="btn-accent flex-1 justify-center" data-action="simpan-akun">Simpan Akun</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TAMBAH KRITERIA -->
+<div id="modal-kriteria" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="flex items-center justify-between mb-4">
+      <div class="text-base font-extrabold">Tambah Kriteria Prioritas</div>
+      <button class="btn-ghost js-close-modal" style="padding:.3rem .6rem;">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="space-y-3">
+      <div><label class="text-[11px] font-extrabold block mb-1" style="color:var(--muted);">Nama Kriteria</label><input id="krit-nama" class="input-field" placeholder="Contoh: Usia Pasien"></div>
+      <div><label class="text-[11px] font-extrabold block mb-1" style="color:var(--muted);">Deskripsi</label><input id="krit-desc" class="input-field" placeholder="Penjelasan singkat kriteria..."></div>
+      <div><label class="text-[11px] font-extrabold block mb-1" style="color:var(--muted);">Bobot (%)</label><input id="krit-bobot" type="number" class="input-field" value="10" min="1" max="100"></div>
+      <div><label class="text-[11px] font-extrabold block mb-1" style="color:var(--muted);">Nilai / Opsi (pisahkan dengan koma)</label><input id="krit-nilai" class="input-field" placeholder="Contoh: <18, 18-59, >60"></div>
+      <div><label class="text-[11px] font-extrabold block mb-1" style="color:var(--muted);">Warna Ikon</label>
+        <select id="krit-warna" class="input-field">
+          <option value="hijau">Hijau</option>
+          <option value="teal">Teal</option>
+          <option value="biru">Biru</option>
+          <option value="merah">Merah Muda</option>
+          <option value="kuning">Kuning</option>
+        </select>
+      </div>
+    </div>
+    <div class="flex gap-2 mt-5">
+      <button class="btn-ghost flex-1 justify-center js-close-modal">Batal</button>
+      <button class="btn-accent flex-1 justify-center" data-action="simpan-kriteria">Simpan Kriteria</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PROFIL SAYA -->
+<div id="modal-profil" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="flex items-center justify-between mb-4">
+      <div class="text-base font-extrabold">Profil Saya</div>
+      <button class="btn-ghost js-close-modal" style="padding:.3rem .6rem;">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="flex flex-col items-center text-center pb-4 mb-3" style="border-bottom:1px dashed #e2e8f0;">
+      <div id="mp-avatar" class="w-20 h-20 rounded-full flex items-center justify-center text-white text-2xl font-black mb-2" style="background:var(--accent); box-shadow:0 6px 18px rgba(13,150,105,.35);">SA</div>
+      <div id="mp-nama" class="text-base font-extrabold">Admin Pusat</div>
+      <div class="flex items-center gap-1.5 mt-1.5 flex-wrap justify-center">
+        <span class="badge" style="background:#1e293b; color:#fff;">Super Admin</span>
+        <span class="badge" style="background:#dcfce7; color:#15803d;"><span class="inline-block w-1.5 h-1.5 rounded-full mr-1" style="background:#16a34a;"></span>Aktif</span>
+      </div>
+      <div id="mp-email" class="text-xs font-semibold mt-2" style="color:var(--muted);">superadmin@layanan-kesehatan.id</div>
+    </div>
+    <div class="mb-5">
+      <div class="info-row">
+        <div class="info-icon" style="background:var(--accent-soft);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <div class="flex-1 min-w-0"><div class="info-label">Nama Lengkap</div><div class="info-value" id="mp-info-nama">Admin Pusat</div></div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon" style="background:#e0f2fe;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0369a1" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+        <div class="flex-1 min-w-0"><div class="info-label">Email</div><div class="info-value" id="mp-info-email">superadmin@layanan-kesehatan.id</div></div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon" style="background:#fce7f3;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#be185d" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+        <div class="flex-1 min-w-0"><div class="info-label">Peran / Hak Akses</div><div class="info-value">Super Admin (penuh)</div></div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon" style="background:#dcfce7;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <div class="flex-1 min-w-0"><div class="info-label">Status Akun</div><div class="info-value" style="color:#15803d;">Aktif</div></div>
+      </div>
+    </div>
+    <div class="flex gap-2">
+      <button class="btn-accent flex-1 justify-center" data-action="edit-profil">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Edit Profil
+      </button>
+      <button class="btn-ghost flex-1 justify-center" style="color:#dc2626;" data-action="logout">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Keluar
+      </button>
+    </div>
+  </div>
+</div>
+<!-- MODAL EDIT PROFIL -->
+<div id="modal-edit-profil" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="flex items-center justify-between mb-4">
+      <div class="text-base font-extrabold">Edit Profil</div>
+      <button class="btn-ghost js-close-modal" style="padding:.3rem .6rem;">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="space-y-3">
+      <div><label class="text-[11px] font-extrabold block mb-1" style="color:var(--muted);">Nama Lengkap</label><input id="ep-nama" class="input-field" placeholder="Masukkan nama..."></div>
+      <div><label class="text-[11px] font-extrabold block mb-1" style="color:var(--muted);">Email</label><input id="ep-email" class="input-field" placeholder="email@contoh.com"></div>
+    </div>
+    <div class="flex gap-2 mt-5">
+      <button class="btn-ghost flex-1 justify-center js-close-modal">Batal</button>
+      <button class="btn-accent flex-1 justify-center" data-action="simpan-profil">Simpan Perubahan</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/mockData.js?v=20261120c"></script>
+<script src="assets/js/api.js?v=20261120c"></script>
+<script src="assets/js/classificationService.js?v=20261120c"></script>
+<script src="assets/js/app.js?v=20261120c"></script>
+<script>
+/* Inisialisasi halaman Super Admin */
+(function () {
+  'use strict';
+  // [Keamanan] Escape HTML sebelum menyisipkan data ke innerHTML (cegah XSS)
+  function escapeHtml(s) {
+    var d = document.createElement('div');
+    d.textContent = s == null ? '' : String(s);
+    return d.innerHTML;
+  }
+  // [Keamanan] Hanya Super Admin yang boleh mengakses halaman ini
+  if (!App.session.requireAuth(['admin'])) return;
+  // Tampilkan nama/email akun yang sedang login (bukan hardcoded)
+  var sess = App.session.get() || {};
+  var upName = document.getElementById('up-name');
+  var upEmail = document.getElementById('up-email');
+  if (upName && sess.nama) upName.textContent = sess.nama;
+  if (upEmail && sess.email) upEmail.textContent = sess.email;
+
+  // Muat ringkasan laporan real (bukan angka hardcoded) saat halaman Laporan dibuka
+  function muatRingkasanLaporan() {
+    if (!document.getElementById('stat-total-req')) return;
+    if (window.ApiClient && ApiClient.getStatistik) {
+      ApiClient.getStatistik().then(function (s) {
+        var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v == null ? '-' : v; };
+        set('stat-total-req', s.totalPermintaan);
+        set('stat-total-lap', s.totalLaporan);
+        set('stat-user-terlapor', s.userTerlapor);
+        ['TINGGI', 'SEDANG', 'RENDAH'].forEach(function (kelas) {
+          set('stat-prioritas-' + kelas, s.perPrioritas ? s.perPrioritas[kelas] : '-');
+          set('jumlah-prioritas-' + kelas, s.perPrioritas ? s.perPrioritas[kelas] : '-');
+        });
+      }).catch(function () {});
+    }
+  }
+  muatRingkasanLaporan();
+  document.addEventListener('app:navigate', function (e) { if (e.detail && e.detail.page === 'laporan') muatRingkasanLaporan(); });
+
+  function badgePrioritas(warna) {
+    if (warna === 'red') return 'background:#fee2e2; color:#b91c1c;';
+    if (warna === 'orange') return 'background:#ffedd5; color:#c2410c;';
+    if (warna === 'amber') return 'background:#fef3c7; color:#b45309;';
+    return 'background:#dcfce7; color:#15803d;';
+  }
+  function badgeValidasi(status) {
+    if (status === 'Tervalidasi') return 'background:#dcfce7; color:#15803d;';
+    if (status === 'Menunggu') return 'background:#fef3c7; color:#b45309;';
+    return 'background:#fee2e2; color:#b91c1c;';
+  }
+  function badgeSpesialis(spesialis) {
+    // Warna badge spesialis (fungsional, dipertahankan)
+    if (spesialis === 'Bedah Umum' || spesialis === 'Jantung') return 'background:#fee2e2; color:#b91c1c;';
+    if (spesialis === 'Kesehatan Gigi') return 'background:#cffafe; color:#0e7490;';
+    if (spesialis === 'Penyakit Dalam') return 'background:#dbeafe; color:#1e40af;';
+    if (spesialis === 'Kulit & Kelamin') return 'background:#f3e8ff; color:#7e22ce;';
+    return 'background:#e0f2fe; color:#0369a1;';
+  }
+
+  // ---------- Data admin (dari API / database) ----------
+  var daftarAkunData = [];
+  var riwayatData = [];
+  var editingAkunId = null;
+
+  const ICON_EDIT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>';
+  const ICON_DELETE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>';
+
+  function setTeks(id, v) { var el = document.getElementById(id); if (el) el.textContent = (v == null ? '0' : v); }
+  function normWarna(w) { return w === 'yellow' ? 'amber' : w; }
+  function warnaPeranBadge(peran) {
+    return peran === 'Super Admin' ? 'background:#1e293b; color:#fff;' : (peran.indexOf('Petugas') > -1) ? 'background:var(--accent-soft); color:var(--accent);' : 'background:#e0f2fe; color:#0369a1;';
+  }
+  function warnaStatusBadge(status) {
+    return status === 'Aktif' ? 'background:#f1f5f9; color:#475569;' : 'background:#fee2e2; color:#b91c1c;';
+  }
+
+  function renderKlasifikasiTerbaru() {
+    var tbody = document.getElementById('klasifikasi-terbaru-body');
+    var list = riwayatData.slice(0, 4);
+    if (!list.length) { tbody.innerHTML = '<tr><td colspan="7" class="py-3 text-center text-xs" style="color:var(--muted);">Belum ada klasifikasi.</td></tr>'; return; }
+    tbody.innerHTML = list.map(function (k) {
+      var st = k.status || k.validasi || '-';
+      return '<tr><td class="font-extrabold">' + escapeHtml(k.nama) + '</td><td>' + escapeHtml(k.layanan) + '</td>' +
+        '<td><span class="badge" style="' + badgeSpesialis(k.spesialis) + '">' + escapeHtml(k.spesialis || '-') + '</span></td>' +
+        '<td>' + (k.tunggu != null ? escapeHtml(k.tunggu) + ' mnt' : '-') + '</td>' +
+        '<td><span class="badge" style="' + badgePrioritas(normWarna(k.warna)) + '">' + escapeHtml(k.prioritas || '-') + '</span></td>' +
+        '<td>' + escapeHtml(k.petugas || '-') + '</td>' +
+        '<td><span class="badge" style="' + badgeValidasi(st) + '">' + escapeHtml(st) + '</span></td></tr>';
+    }).join('');
+  }
+
+  function renderAkun() {
+    var tbody = document.getElementById('akun-body');
+    if (!daftarAkunData.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="py-3 text-center text-xs" style="color:var(--muted);">Belum ada akun.</td></tr>';
+    } else {
+      tbody.innerHTML = daftarAkunData.map(function (a) {
+        var aksi = '<button class="icon-btn icon-edit" title="Edit akun" data-action="edit-akun" data-id="' + escapeHtml(a.id) + '">' + ICON_EDIT + '</button>';
+        if (a.bisaHapus) aksi += '<button class="icon-btn icon-delete" title="Hapus akun" data-action="hapus-akun" data-id="' + escapeHtml(a.id) + '" data-nama="' + escapeHtml(a.nama) + '">' + ICON_DELETE + '</button>';
+        return '<tr data-id="' + escapeHtml(a.id) + '"><td class="font-extrabold">' + escapeHtml(a.nama) + '</td><td style="color:var(--muted);">' + escapeHtml(a.email) + '</td>' +
+          '<td><span class="badge" style="' + warnaPeranBadge(a.peran) + '">' + escapeHtml(a.peran) + '</span></td>' +
+          '<td><span class="badge" style="' + warnaStatusBadge(a.status) + '">' + escapeHtml(a.status) + '</span></td>' +
+          '<td>' + escapeHtml(a.bergabung || '-') + '</td><td>' + aksi + '</td></tr>';
+      }).join('');
+    }
+    setTeks('jml-akun', daftarAkunData.length);
+    var ft = document.getElementById('akun-footer-teks');
+    if (ft) ft.textContent = 'Menampilkan ' + daftarAkunData.length + ' akun';
+  }
+
+  function renderRiwayat() {
+    var tbody = document.getElementById('riwayat-admin-body');
+    if (!riwayatData.length) { tbody.innerHTML = '<tr><td colspan="9" class="py-3 text-center text-xs" style="color:var(--muted);">Belum ada riwayat klasifikasi.</td></tr>'; return; }
+    tbody.innerHTML = riwayatData.map(function (r) {
+      return '<tr data-spesialis="' + escapeHtml(r.kategori || '') + '"><td>' + escapeHtml(r.tanggal) + '</td><td class="font-extrabold">' + escapeHtml(r.nama) + '</td>' +
+        '<td>' + escapeHtml(r.layanan) + '</td>' +
+        '<td><span class="badge" style="' + badgeSpesialis(r.spesialis) + '">' + escapeHtml(r.spesialis || '-') + '</span></td>' +
+        '<td>' + (r.tunggu != null ? escapeHtml(r.tunggu) + ' mnt' : '-') + '</td><td>' + escapeHtml(r.admin || '-') + '</td>' +
+        '<td><span class="badge" style="' + badgePrioritas(normWarna(r.warna)) + '">' + escapeHtml(r.prioritas || '-') + '</span></td>' +
+        '<td>' + escapeHtml(r.petugas || '-') + '</td>' +
+        '<td><span class="badge" style="' + badgeValidasi(r.validasi) + '">' + escapeHtml(r.validasi) + '</span></td></tr>';
+    }).join('');
+  }
+
+  async function loadAdminData() {
+    try {
+      var results = await Promise.all([ApiClient.kelolaAkun.list(), ApiClient.getRiwayat(), ApiClient.getStatistik()]);
+      daftarAkunData = Array.isArray(results[0]) ? results[0] : [];
+      riwayatData = Array.isArray(results[1]) ? results[1] : [];
+      var stat = results[2] || {};
+      setTeks('stat-total-akun', stat.totalAkun != null ? stat.totalAkun : daftarAkunData.length);
+      setTeks('stat-total-permintaan', stat.totalPermintaan);
+      renderKlasifikasiTerbaru(); renderAkun(); renderRiwayat();
+    } catch (e) {
+      if (window.App && App.toast) App.toast('Gagal memuat data admin: ' + e.message, 'error');
+    }
+  }
+  loadAdminData();
+
+  // ---------- Metadata tiga kategori prioritas ----------
+  var KELAS_MODEL = [
+    { kode: 'TINGGI', label: 'Tinggi', rowClass: 'cm-row-t', diagClass: 'cm-diag-t' },
+    { kode: 'SEDANG', label: 'Sedang', rowClass: 'cm-row-s', diagClass: 'cm-diag-s' },
+    { kode: 'RENDAH', label: 'Rendah', rowClass: 'cm-row-r', diagClass: 'cm-diag-r' }
+  ];
+
+  // Format persen gaya Indonesia: 92.5 -> "92,5%"
+  function fmtPct(angka) {
+    return (Number(angka) || 0).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%';
+  }
+
+  function rataRataMetrik(values) {
+    if (!values) return 0;
+    var angka = KELAS_MODEL.map(function (k) { return Number(values[k.kode]); })
+      .filter(function (n) { return Number.isFinite(n); });
+    return angka.length ? angka.reduce(function (total, n) { return total + n; }, 0) / angka.length : 0;
+  }
+
+  function renderConfusionMatrix(matriks) {
+    var tbody = document.querySelector('[data-model-confusion-matrix]');
+    if (!tbody) return;
+    if (!matriks) { tbody.innerHTML = ''; return; }
+    tbody.innerHTML = KELAS_MODEL.map(function (aktual) {
+      var cells = KELAS_MODEL.map(function (pred) {
+        var n = Number(matriks[aktual.kode] && matriks[aktual.kode][pred.kode]) || 0;
+        var cls = aktual.kode === pred.kode ? 'cm-cell ' + aktual.diagClass : 'cm-cell';
+        return '<td class="' + cls + '">' + n + '</td>';
+      }).join('');
+      return '<tr><td class="cm-row-label ' + aktual.rowClass + '">Aktual ' + aktual.label + '</td>' + cells + '</tr>';
+    }).join('');
+  }
+
+  function renderHasilModel(data) {
+    var metrik = data.metrik || {};
+    var model  = data.model || metrik.model || {};
+
+    // ---------- Metrik garis besar (makro rata-rata 3 kategori) ----------
+    var nilaiMetrik = {
+      akurasi:      Number(metrik.akurasi) || 0,
+      presisi:      rataRataMetrik(metrik.presisi),
+      sensitivitas: rataRataMetrik(metrik.sensitivitas),
+      skor_f1:      rataRataMetrik(metrik.skor_f1)
+    };
+    Object.keys(nilaiMetrik).forEach(function (nama) {
+      var nilai = Math.max(0, Math.min(100, nilaiMetrik[nama]));
+      document.querySelectorAll('[data-model-metric="' + nama + '"]').forEach(function (el) {
+        el.textContent = fmtPct(nilai);
+      });
+      document.querySelectorAll('[data-model-bar="' + nama + '"]').forEach(function (el) {
+        el.style.width = nilai + '%';
+      });
+    });
+
+    // ---------- Pill Error (%) di kartu Confusion Matrix ----------
+    var errorVal = Number(metrik.error);
+    if (!Number.isFinite(errorVal)) {
+      var benar0 = Number(metrik.benar) || 0, salah0 = Number(metrik.salah) || 0;
+      errorVal = (benar0 + salah0) > 0 ? (salah0 / (benar0 + salah0)) * 100 : 0;
+    }
+    document.querySelectorAll('[data-model-error-pct]').forEach(function (el) {
+      el.textContent = fmtPct(errorVal);
+    });
+
+    // ---------- Pembagian dataset 70 / 30 ----------
+    var jumlahUji   = data.jumlah_uji   == null ? NaN : Number(data.jumlah_uji);
+    var jumlahLatih = data.jumlah_latih == null ? NaN : Number(data.jumlah_latih);
+    var totalData   = data.total_data   == null ? NaN : Number(data.total_data);
+    if (!Number.isFinite(jumlahUji)) jumlahUji = (Number(metrik.benar) || 0) + (Number(metrik.salah) || 0);
+    if (Number.isFinite(jumlahUji)) {
+      var testCount = document.querySelector('[data-model-test-count]');
+      if (testCount) testCount.textContent = jumlahUji;
+    }
+    if (Number.isFinite(jumlahLatih) && Number.isFinite(jumlahUji)) {
+      var total = jumlahLatih + jumlahUji;
+      var pLatih = total ? (jumlahLatih / total) * 100 : 0;
+      var pUji   = total ? (jumlahUji / total) * 100 : 0;
+      var cL = document.querySelector('[data-model-count="latih"]');
+      var cU = document.querySelector('[data-model-count="uji"]');
+      var sL = document.querySelector('[data-model-split="latih"]');
+      var sU = document.querySelector('[data-model-split="uji"]');
+      if (cL) cL.textContent = jumlahLatih + ' (' + pLatih.toFixed(0) + '%)';
+      if (cU) cU.textContent = jumlahUji + ' (' + pUji.toFixed(0) + '%)';
+      if (sL) { sL.style.width = pLatih + '%'; var lL = document.querySelector('[data-split-label="latih"]'); if (lL) lL.textContent = pLatih.toFixed(0) + '%'; }
+      if (sU) { sU.style.width = pUji + '%'; var lU = document.querySelector('[data-split-label="uji"]'); if (lU) lU.textContent = pUji.toFixed(0) + '%'; }
+    }
+    if (Number.isFinite(totalData)) {
+      var totalLabel = document.querySelector('[data-model-total]');
+      if (totalLabel) totalLabel.textContent = 'Dataset sintetis: ' + totalData + ' baris';
+    }
+
+    // ---------- Confusion Matrix 3 kategori ----------
+    renderConfusionMatrix(metrik.matriks_kebingungan);
+
+    // ---------- Strip status model (kedalaman, node, status) ----------
+    var kedalaman = model.kedalaman || model.kedalaman_maks || '-';
+    var nodes     = model.jumlah_node || '-';
+    var status    = model.status || 'Eksperimental';
+    var strip = document.querySelector('[data-model-status-text]');
+    if (strip) {
+      strip.innerHTML = 'Model Decision Tree (CART) - Kedalaman: ' + escapeHtml(kedalaman) +
+        ' - Jumlah node: ' + escapeHtml(nodes) + ' - Status: <b>' + escapeHtml(status) + '</b>';
+    }
+    // Ringkasan kartu dashboard sekunder
+    document.querySelectorAll('[data-model-summary]').forEach(function (el) {
+      el.textContent = 'Evaluasi holdout dataset sintetis · Akurasi ' + fmtPct(nilaiMetrik.akurasi);
+    });
+  }
+
+  function renderBelumDilati() {
+    document.querySelectorAll('[data-model-metric]').forEach(function (el) { el.textContent = '—'; });
+    document.querySelectorAll('[data-model-error-pct]').forEach(function (el) { el.textContent = '—'; });
+    document.querySelectorAll('[data-model-bar]').forEach(function (el) { el.style.width = '0%'; });
+    document.querySelectorAll('[data-model-summary]').forEach(function (el) { el.textContent = 'Model belum dilatih.'; });
+    var status = document.querySelector('[data-model-status-text]');
+    if (status) status.textContent = 'Model Decision Tree (CART) · Status: Belum dilatih';
+    var total = document.querySelector('[data-model-total]');
+    if (total) total.textContent = 'Dataset: belum dievaluasi';
+    var testCount = document.querySelector('[data-model-test-count]');
+    if (testCount) testCount.textContent = '—';
+    renderConfusionMatrix(null);
+  }
+
+  if (window.ClassificationService) {
+    ClassificationService.ambilHasilModel().then(function (hasil) {
+      if (hasil.status === 'success') {
+        renderHasilModel(hasil);
+      } else {
+        renderBelumDilati();
+        if (window.App && App.toast) {
+          App.toast(hasil.message || 'Model belum dilatih. Jalankan training pada server aktif.', 'info');
+        }
+      }
+    }).catch(function () {
+      renderBelumDilati();
+    });
+  }
+
+  // ============ MODAL AKUN (tambah + edit) ============
+  var modalAkun = document.getElementById('modal-akun');
+  var sedangEditAkun = null; // baris <tr> yang sedang diedit, null = mode tambah
+  var inNama = document.getElementById('akun-nama');
+  var inEmail = document.getElementById('akun-email');
+  var inPass = document.getElementById('akun-password');
+  var inPeran = document.getElementById('akun-peran');
+  var judulModalAkun = document.getElementById('akun-modal-title');
+
+  function resetFormAkun() {
+    inNama.value = ''; inEmail.value = ''; inPass.value = ''; inPeran.selectedIndex = 0;
+    judulModalAkun.textContent = 'Tambah Akun Baru';
+    sedangEditAkun = null; editingAkunId = null;
+  }
+
+  document.getElementById('btn-tambah-akun').addEventListener('click', function () {
+    resetFormAkun();
+    modalAkun.classList.remove('hidden');
+  });
+  document.getElementById('modal-close').addEventListener('click', function () { modalAkun.classList.add('hidden'); });
+  document.getElementById('modal-cancel').addEventListener('click', function () { modalAkun.classList.add('hidden'); });
+  modalAkun.addEventListener('click', function (e) { if (e.target === modalAkun) modalAkun.classList.add('hidden'); });
+
+  // Tutup semua modal lewat tombol .js-close-modal & klik area overlay
+  document.querySelectorAll('.modal-overlay').forEach(function (ov) {
+    ov.addEventListener('click', function (e) { if (e.target === ov) ov.classList.add('hidden'); });
+  });
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.js-close-modal');
+    if (btn) btn.closest('.modal-overlay').classList.add('hidden');
+  });
+
+  function perbaruiJumlahAkun() {
+    var el = document.getElementById('jml-akun');
+    if (el) el.textContent = document.querySelectorAll('#tabel-akun tbody tr').length;
+  }
+
+  function warnaPeran(peran) {
+    if (peran === 'Super Admin') return 'background:#1e293b; color:#fff;';
+    if (peran.indexOf('Petugas') > -1) return 'background:var(--accent-soft); color:var(--accent);';
+    return 'background:#e0f2fe; color:#0369a1;';
+  }
+
+  // ============ PENCARIAN GLOBAL (hanya Akun & Riwayat, auto-run) ============
+  var searchInput = document.getElementById('search-input');
+  var resultBar = document.getElementById('search-result-bar');
+  var chipAkun = document.getElementById('chip-akun');
+  var chipRiwayat = document.getElementById('chip-riwayat');
+  var chipZero = document.getElementById('chip-zero');
+
+  function bukaHalaman(page) {
+    var item = document.querySelector('.menu-item[data-page="' + page + '"]');
+    if (item) item.click();
+  }
+  function hitungVisible(selector) {
+    var n = 0;
+    document.querySelectorAll(selector).forEach(function (r) { if (r.style.display !== 'none') n++; });
+    return n;
+  }
+  function filterTabel(selector, q) {
+    document.querySelectorAll(selector).forEach(function (r) {
+      r.style.display = r.textContent.toLowerCase().indexOf(q) > -1 ? '' : 'none';
+    });
+  }
+  function jalankanPencarian() {
+    var q = searchInput.value.trim().toLowerCase();
+    filterTabel('#tabel-akun tbody tr', q);
+    filterTabel('#tabel-riwayat-admin tbody tr', q);
+    if (!q) { resultBar.classList.remove('open'); return; }
+    var nAkun = hitungVisible('#tabel-akun tbody tr');
+    var nRiwayat = hitungVisible('#tabel-riwayat-admin tbody tr');
+    resultBar.classList.add('open');
+    chipZero.textContent = '';
+    chipAkun.innerHTML = nAkun > 0 ? '<button class="chip-result" style="background:#dcfce7; color:#166534;" data-page="akun">' +
+      '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>' +
+      nAkun + ' di Akun</button>' : '';
+    chipRiwayat.innerHTML = nRiwayat > 0 ? '<button class="chip-result" style="background:#e0f2fe; color:#075985;" data-page="riwayat">' +
+      '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' +
+      nRiwayat + ' di Riwayat</button>' : '';
+    if (nAkun === 0 && nRiwayat === 0) chipZero.textContent = 'Tidak ditemukan di Akun / Riwayat';
+  }
+  searchInput.addEventListener('input', jalankanPencarian);
+  searchInput.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var nAkun = hitungVisible('#tabel-akun tbody tr');
+    var nRiwayat = hitungVisible('#tabel-riwayat-admin tbody tr');
+    if (nAkun === 0 && nRiwayat === 0) { if (window.App && App.toast) App.toast('Tidak ada hasil ditemukan.', 'info'); return; }
+    bukaHalaman(nRiwayat > nAkun ? 'riwayat' : 'akun');
+    resultBar.classList.remove('open');
+  });
+  resultBar.addEventListener('click', function (e) {
+    var btn = e.target.closest('.chip-result');
+    if (!btn) return;
+    bukaHalaman(btn.getAttribute('data-page'));
+    resultBar.classList.remove('open');
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.search-wrap')) resultBar.classList.remove('open');
+  });
+
+  // ============ NOTIFIKASI (lonceng + dropdown) ============
+  var ICON_USER = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>';
+  var ICON_HISTORY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+  var ICON_TRAIN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+  var ICON_REPORT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+  var daftarNotif = [
+    { id: 1, tipe: 'user', judul: 'Akun baru terdaftar', pesan: 'Siti Aminah (Pengguna) telah mendaftar dan langsung aktif.', waktu: '5 menit lalu', halaman: 'akun', unread: true, warna: '#dcfce7', teks: '#166534', icon: ICON_USER },
+    { id: 2, tipe: 'history', judul: 'Klasifikasi prioritas 1', pesan: 'Hasil klasifikasi contoh menunggu tinjauan petugas.', waktu: '18 menit lalu', halaman: 'riwayat', unread: true, warna: '#fee2e2', teks: '#b91c1c', icon: ICON_HISTORY },
+    { id: 3, tipe: 'history', judul: 'Klasifikasi baru selesai', pesan: '3 pasien baru terklasifikasi otomatis oleh model.', waktu: '1 jam lalu', halaman: 'riwayat', unread: true, warna: '#e0f2fe', teks: '#075985', icon: ICON_HISTORY },
+    { id: 4, tipe: 'train', judul: 'Model klasifikasi', pesan: 'Klasifikasi prioritas berbasis aturan (decision tree) berjalan di server.', waktu: '3 jam lalu', halaman: 'training', unread: false, warna: '#fef3c7', teks: '#b45309', icon: ICON_TRAIN },
+    { id: 5, tipe: 'report', judul: 'Laporan bulanan siap diunduh', pesan: 'Laporan Oktober 2026 sudah bisa diekspor ke PDF.', waktu: 'Kemarin', halaman: 'laporan', unread: false, warna: '#f1f5f9', teks: '#475569', icon: ICON_REPORT },
+    { id: 6, tipe: 'user', judul: 'Akun nonaktif otomatis', pesan: 'Akun "siti.k@med.id" dinonaktifkan setelah 90 hari.', waktu: '2 hari lalu', halaman: 'akun', unread: false, warna: '#f1f5f9', teks: '#475569', icon: ICON_USER }
+  ];
+  var notifTrigger = document.getElementById('notif-trigger');
+  var notifPanel = document.getElementById('notif-panel');
+  var notifList = document.getElementById('notif-list');
+  var notifBadge = document.getElementById('notif-badge');
+  function hitungUnread() { return daftarNotif.filter(function (n) { return n.unread; }).length; }
+  function renderNotif() {
+    var unread = hitungUnread();
+    notifBadge.textContent = unread;
+    notifBadge.style.display = unread > 0 ? 'flex' : 'none';
+    notifList.innerHTML = daftarNotif.length === 0 ? '<div class="notif-empty">Tidak ada notifikasi</div>' :
+      daftarNotif.map(function (n) {
+        return '<div class="notif-item' + (n.unread ? ' unread' : '') + '" data-id="' + n.id + '" data-page="' + n.halaman + '">' +
+          '<div class="notif-icon" style="background:' + n.warna + '; color:' + n.teks + ';">' + n.icon + '</div>' +
+          '<div class="notif-body"><div class="notif-title">' + n.judul + '</div><div class="notif-msg">' + n.pesan + '</div><div class="notif-time">' + n.waktu + '</div></div>' +
+          (n.unread ? '<div class="notif-dot"></div>' : '') + '</div>';
+      }).join('');
+  }
+  notifTrigger.addEventListener('click', function (e) { e.stopPropagation(); notifPanel.classList.toggle('open'); });
+  document.addEventListener('click', function (e) { if (!e.target.closest('#notif-wrap')) notifPanel.classList.remove('open'); });
+  notifList.addEventListener('click', function (e) {
+    var item = e.target.closest('.notif-item');
+    if (!item) return;
+    var id = parseInt(item.getAttribute('data-id'), 10);
+    var n = daftarNotif.find(function (x) { return x.id === id; });
+    if (n) n.unread = false;
+    renderNotif();
+    notifPanel.classList.remove('open');
+    bukaHalaman(item.getAttribute('data-page'));
+  });
+  document.getElementById('notif-mark-all').addEventListener('click', function (e) {
+    e.stopPropagation();
+    daftarNotif.forEach(function (n) { n.unread = false; });
+    renderNotif();
+    if (window.App && App.toast) App.toast('Semua notifikasi ditandai dibaca.', 'success');
+  });
+  renderNotif();
+
+  // ============ PETA WARNA KRITERIA ============
+  var warnaKriteria = {
+    hijau:  { bg: 'var(--accent-soft)', stroke: 'var(--accent)', bar: 'var(--accent)' },
+    teal:   { bg: '#ccfbf1', stroke: '#0f766e', bar: '#14b8a6' },
+    biru:   { bg: '#e0f2fe', stroke: '#0369a1', bar: '#0ea5e9' },
+    merah:  { bg: '#fce7f3', stroke: '#be185d', bar: 'var(--accent2)' },
+    kuning: { bg: '#fef3c7', stroke: '#b45309', bar: '#f59e0b' }
+  };
+  var ICON_KRITERIA = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>';
+
+  // ============ AKSI ============
+  App.registerAction('navigasi', function (el) { bukaHalaman(el.getAttribute('data-page')); });
+
+  // Edit akun (pensil) — buka modal prefilled (data dari API)
+  App.registerAction('edit-akun', function (el) {
+    var id = parseInt(el.getAttribute('data-id'), 10);
+    var a = daftarAkunData.find(function (x) { return x.id === id; });
+    if (!a) return;
+    editingAkunId = id;
+    inNama.value = a.nama;
+    inEmail.value = a.email;
+    inPass.value = '';
+    inPeran.value = (a.peran.indexOf('Petugas') > -1) ? 'Petugas Kesehatan' : (a.peran.indexOf('Pengguna') > -1 || a.peran.indexOf('Layanan') > -1) ? 'Pengguna Layanan' : 'Super Admin';
+    judulModalAkun.textContent = 'Edit Akun: ' + a.nama;
+    modalAkun.classList.remove('hidden');
+  });
+
+  // Hapus akun — konfirmasi lalu hapus via API
+  App.registerAction('hapus-akun', async function (el) {
+    var id = parseInt(el.getAttribute('data-id'), 10);
+    var nama = el.getAttribute('data-nama') || '';
+    var ya = await App.konfirmasi({ judul: 'Hapus Akun', pesan: 'Hapus akun ' + nama + '?' });
+    if (!ya) return;
+    try {
+      await ApiClient.kelolaAkun.remove(id);
+      App.toast('Akun ' + nama + ' dihapus.', 'success');
+      loadAdminData();
+    } catch (e) {
+      App.toast('Gagal menghapus: ' + e.message, 'error');
+    }
+  });
+
+  // Simpan akun — update atau create via API
+  App.registerAction('simpan-akun', async function () {
+    var nama = inNama.value.trim();
+    var email = inEmail.value.trim();
+    var peran = inPeran.value;
+    var password = inPass.value;
+    if (!nama || !email) { App.toast('Nama dan email wajib diisi.', 'info'); return; }
+    try {
+      if (editingAkunId) {
+        var payload = { nama: nama, email: email, peran: peran };
+        if (password) payload.password = password;
+        await ApiClient.kelolaAkun.update(editingAkunId, payload);
+        App.toast('Akun ' + nama + ' diperbarui.', 'success');
+      } else {
+        if (!password) { App.toast('Kata sandi wajib diisi untuk akun baru.', 'info'); return; }
+        await ApiClient.kelolaAkun.create({ nama: nama, email: email, password: password, peran: peran });
+        App.toast('Akun baru ' + nama + ' berhasil disimpan.', 'success');
+      }
+      modalAkun.classList.add('hidden');
+      resetFormAkun();
+      loadAdminData();
+    } catch (e) {
+      App.toast('Gagal menyimpan: ' + e.message, 'error');
+    }
+  });
+
+  // Kategori model tetap tiga agar hasil klasifikasi konsisten dengan konfigurasi.
+  App.registerAction('tambah-kategori', function () {
+    App.toast('Kategori prioritas tetap tiga: Tinggi, Sedang, dan Rendah.', 'info');
+  });
+
+  // Tambah Kriteria — buka modal
+  App.registerAction('tambah-kriteria', function () {
+    document.getElementById('krit-nama').value = '';
+    document.getElementById('krit-desc').value = '';
+    document.getElementById('krit-bobot').value = '10';
+    document.getElementById('krit-nilai').value = '';
+    document.getElementById('krit-warna').selectedIndex = 0;
+    document.getElementById('modal-kriteria').classList.remove('hidden');
+  });
+
+  // Simpan Kriteria — tambah kartu + bar di chart + update jumlah
+  App.registerAction('simpan-kriteria', function () {
+    var nama = document.getElementById('krit-nama').value.trim();
+    var desc = document.getElementById('krit-desc').value.trim();
+    var bobot = parseInt(document.getElementById('krit-bobot').value, 10) || 0;
+    var nilai = document.getElementById('krit-nilai').value.trim();
+    var wk = warnaKriteria[document.getElementById('krit-warna').value] || warnaKriteria.hijau;
+    if (!nama) { App.toast('Nama kriteria wajib diisi.', 'info'); return; }
+    document.getElementById('grid-kriteria').insertAdjacentHTML('beforeend',
+      '<div class="panel">' +
+        '<div class="flex items-center gap-3 mb-2">' +
+          '<div class="icon-tile" style="background:' + wk.bg + ';"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="' + wk.stroke + '" stroke-width="2">' + ICON_KRITERIA.replace(/<svg[^>]*>|<\/svg>/g, '') + '</svg></div>' +
+          '<div class="flex-1"><div class="font-extrabold text-sm">' + escapeHtml(nama) + '</div><div class="text-[11px] font-semibold" style="color:var(--muted);">' + escapeHtml(desc || 'Kriteria baru') + '</div></div>' +
+          '<span class="badge" style="background:var(--accent-soft); color:var(--accent);">Bobot ' + escapeHtml(bobot) + '%</span>' +
+        '</div>' +
+        '<div class="text-[11px] font-bold mt-2" style="color:var(--muted);">Nilai: ' + escapeHtml(nilai || '-') + '</div>' +
+      '</div>');
+    var tinggiBar = Math.min(Math.max(bobot, 5), 100);
+    var namaPendek = nama.length > 12 ? nama.substring(0, 11) + '.' : nama;
+    document.getElementById('barchart-kriteria').insertAdjacentHTML('beforeend',
+      '<div class="flex-1 flex flex-col items-center justify-end h-full"><div style="width:100%; height:' + tinggiBar + '%; background:' + wk.bar + '; border-radius:.5rem .5rem 0 0;"></div>' +
+      '<span class="text-[10px] font-extrabold mt-1.5" style="color:var(--muted);">' + escapeHtml(namaPendek) + '</span><span class="text-xs font-extrabold">' + escapeHtml(bobot) + '%</span></div>');
+    var jml = document.getElementById('jml-kriteria');
+    jml.textContent = parseInt(jml.textContent, 10) + 1;
+    document.getElementById('modal-kriteria').classList.add('hidden');
+    App.toast('Kriteria "' + nama + '" ditambahkan.', 'success');
+  });
+
+  App.registerAction('mulai-training', async function (el) {
+    if (!window.ClassificationService) {
+      App.toast('Layanan training model tidak tersedia.', 'error');
+      return;
+    }
+    el.disabled = true;
+    App.toast('Training model sedang diproses...', 'info');
+    try {
+      var hasil = await ClassificationService.latihModel();
+      if (hasil.status !== 'success') {
+        App.toast(hasil.message || 'Training model gagal.', 'error');
+        return;
+      }
+      renderHasilModel(hasil);
+      App.toast('Training selesai. Akurasi holdout dataset sintetis: ' + hasil.akurasi + '%.', 'success');
+    } finally {
+      el.disabled = false;
+    }
+  });
+  function unduhFile(blob, namaFile) {
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = namaFile;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  App.registerAction('export-csv', function () {
+    if (!riwayatData.length) { App.toast('Tidak ada data untuk diekspor.', 'info'); return; }
+    var header = ['Tanggal', 'Pasien', 'Jenis Layanan', 'Spesialis Dokter', 'Waktu Tunggu (menit)', 'Admin', 'Hasil Prioritas', 'Petugas', 'Validasi'];
+    var rows = riwayatData.map(function (r) {
+      return [r.tanggal, r.nama, r.layanan, r.spesialis, r.tunggu, r.admin, r.prioritas, r.petugas, r.validasi]
+        .map(function (nilai) {
+          return '"' + String(nilai == null ? '' : nilai).replace(/"/g, '""') + '"';
+        }).join(',');
+    });
+    var csv = '\uFEFF' + header.join(',') + '\r\n' + rows.join('\r\n');
+    unduhFile(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'riwayat-klasifikasi.csv');
+    App.toast('Export CSV berhasil diunduh.', 'success');
+  });
+
+  function buatPdfLaporan(baris) {
+    function escapePdf(teks) {
+      return String(teks == null ? '-' : teks)
+        .replace(/[^\x20-\x7E]/g, '?')
+        .replace(/[\\()]/g, '\\$&');
+    }
+
+    var isi = ['BT', '/F1 18 Tf', '50 790 Td', '(' + escapePdf(baris[0]) + ') Tj', '/F1 11 Tf'];
+    baris.slice(1).forEach(function (teks) {
+      isi.push('0 -24 Td', '(' + escapePdf(teks) + ') Tj');
+    });
+    isi.push('ET');
+    var stream = isi.join('\n');
+    var objek = [
+      '<< /Type /Catalog /Pages 2 0 R >>',
+      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+      '<< /Length ' + stream.length + ' >>\nstream\n' + stream + '\nendstream'
+    ];
+    var pdf = '%PDF-1.4\n';
+    var offset = [0];
+    objek.forEach(function (teks, indeks) {
+      offset.push(pdf.length);
+      pdf += (indeks + 1) + ' 0 obj\n' + teks + '\nendobj\n';
+    });
+    var xrefOffset = pdf.length;
+    pdf += 'xref\n0 ' + (objek.length + 1) + '\n0000000000 65535 f \n';
+    offset.slice(1).forEach(function (posisi) {
+      pdf += ('0000000000' + posisi).slice(-10) + ' 00000 n \n';
+    });
+    pdf += 'trailer\n<< /Size ' + (objek.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xrefOffset + '\n%%EOF';
+    return new Blob([pdf], { type: 'application/pdf' });
+  }
+
+  App.registerAction('unduh-pdf', async function (el) {
+    el.disabled = true;
+    try {
+      var statistik = await ApiClient.getStatistik();
+      var nilai = function (angka) { return angka == null ? '-' : angka; };
+      var baris = [
+        'Laporan Layanan Kesehatan',
+        'Tanggal dibuat (UTC): ' + new Date().toISOString(),
+        'Total Permintaan: ' + nilai(statistik.totalPermintaan),
+        'Total Laporan: ' + nilai(statistik.totalLaporan),
+        'User Terlapor: ' + nilai(statistik.userTerlapor),
+        'Prioritas Tinggi: ' + nilai(statistik.perPrioritas && statistik.perPrioritas.TINGGI),
+        'Prioritas Sedang: ' + nilai(statistik.perPrioritas && statistik.perPrioritas.SEDANG),
+        'Prioritas Rendah: ' + nilai(statistik.perPrioritas && statistik.perPrioritas.RENDAH)
+      ];
+      unduhFile(buatPdfLaporan(baris), 'laporan-layanan-kesehatan.pdf');
+      App.toast('Laporan PDF berhasil diunduh.', 'success');
+    } catch (e) {
+      App.toast('Gagal mengunduh laporan PDF: ' + e.message, 'error');
+    } finally {
+      el.disabled = false;
+    }
+  });
+  App.registerAction('logout', async function () {
+    var ya = await App.konfirmasi({ judul: 'Keluar', pesan: 'Apakah Anda yakin ingin keluar dari sistem?' });
+    if (ya) {
+      try { if (window.ApiClient) await ApiClient.logout(); } catch (e) {}
+      App.session.clear();
+      window.location.href = 'index.html';
+    }
+  });
+
+  // ============ DROPDOWN USER (avatar header) ============
+  var userAvatarBtn = document.getElementById('user-avatar-btn');
+  var userPanel = document.getElementById('user-panel');
+  function tutupUserPanel() { if (userPanel) userPanel.classList.remove('open'); }
+  if (userAvatarBtn && userPanel) {
+    userAvatarBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      userPanel.classList.toggle('open');
+      if (notifPanel) notifPanel.classList.remove('open');
+    });
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('#user-wrap')) tutupUserPanel();
+  });
+  // Klik item di dropdown user → tutup panel (aksi tetap jalan lewat delegasi App)
+  if (userPanel) {
+    userPanel.addEventListener('click', function (e) {
+      if (e.target.closest('.user-panel-item')) tutupUserPanel();
+    });
+  }
+  // Avatar di footer sidebar → buka modal profil
+  var sidebarAvatar = document.getElementById('sidebar-avatar');
+  var modalProfil = document.getElementById('modal-profil');
+  var editDariProfil = false;
+  function bukaModalProfil() { if (modalProfil) modalProfil.classList.remove('hidden'); }
+  if (sidebarAvatar) sidebarAvatar.addEventListener('click', bukaModalProfil);
+
+  // ============ AKSI PROFIL ============
+  App.registerAction('buka-profil', function () { bukaModalProfil(); });
+
+  App.registerAction('edit-profil', function () {
+    editDariProfil = modalProfil && !modalProfil.classList.contains('hidden');
+    if (modalProfil) modalProfil.classList.add('hidden');
+    document.getElementById('ep-nama').value = document.getElementById('mp-nama').textContent.trim();
+    document.getElementById('ep-email').value = document.getElementById('mp-email').textContent.trim();
+    document.getElementById('modal-edit-profil').classList.remove('hidden');
+  });
+
+  function hitungInisial(nama) {
+    var kata = nama.trim().split(/\s+/).filter(Boolean);
+    if (kata.length === 0) return '?';
+    if (kata.length === 1) return kata[0].charAt(0).toUpperCase();
+    return (kata[0].charAt(0) + kata[kata.length - 1].charAt(0)).toUpperCase();
+  }
+
+  App.registerAction('simpan-profil', function () {
+    var nama = document.getElementById('ep-nama').value.trim();
+    var email = document.getElementById('ep-email').value.trim();
+    if (!nama || !email) { App.toast('Nama dan email wajib diisi.', 'info'); return; }
+    if (email.indexOf('@') === -1) { App.toast('Format email tidak valid.', 'info'); return; }
+    var inisial = hitungInisial(nama);
+    // Header + dropdown
+    document.getElementById('user-avatar-btn').textContent = inisial;
+    document.getElementById('up-name').textContent = nama;
+    document.getElementById('up-email').textContent = email;
+    var upAvatar = document.querySelector('.user-panel-avatar');
+    if (upAvatar) upAvatar.textContent = inisial;
+    // Sidebar footer
+    if (sidebarAvatar) sidebarAvatar.textContent = inisial;
+    var fn = document.getElementById('sidebar-footer-nama'); if (fn) fn.textContent = nama;
+    var fe = document.getElementById('sidebar-footer-email'); if (fe) fe.textContent = email;
+    // Modal profil
+    document.getElementById('mp-avatar').textContent = inisial;
+    document.getElementById('mp-nama').textContent = nama;
+    document.getElementById('mp-email').textContent = email;
+    document.getElementById('mp-info-nama').textContent = nama;
+    document.getElementById('mp-info-email').textContent = email;
+    document.getElementById('modal-edit-profil').classList.add('hidden');
+    if (editDariProfil) { bukaModalProfil(); editDariProfil = false; }
+    App.toast('Profil berhasil diperbarui.', 'success');
+  });
+})();
+</script>
+</body>
+</html>
