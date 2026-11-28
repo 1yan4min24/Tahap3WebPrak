@@ -1,0 +1,262 @@
+/* ==========================================================================
+   Layanan Kesehatan — Stylesheet Bersama (app.css)
+   --------------------------------------------------------------------------
+   Berisi semua style kustom yang dipakai bersama oleh keempat halaman.
+   Tema default: teal/hijau (PERSIS seperti file asli).
+   Halaman admin memakai palet sendiri (hijau #0d9669 + sidebar gelap #0f172a)
+   via scope body.tema-admin.
+   Warna status fungsional (hijau/amber/merah untuk badge status & prioritas)
+   dan warna kelompok spesialis (biru/cyan/rose/dll) TETAP dipertahankan.
+   ========================================================================== */
+
+/* ---------- Variabel tema (default: teal — index/user/petugas) ---------- */
+:root {
+  --accent: #0d9488;          /* teal-600 (tombol, link, focus) */
+  --accent-dark: #0f766e;     /* teal-700 (hover / gelap) */
+  --accent-light: #14b8a6;    /* teal-500 */
+  --sidebar-bg: #117571;      /* latar sidebar user/petugas (teal-700) */
+  --sidebar-hover: #14b8a6;
+  --sidebar-active: #5eead4;
+  --bg: #f0fdfa;              /* teal-50 */
+  --card: #ffffff;
+  --text: #134e4a;            /* teal-900 */
+  --muted: #64748b;
+  --border: rgba(15, 23, 42, 0.08);
+  --accent-soft: rgba(13, 148, 136, 0.14);
+  --accent2: #d4724a;         /* aksen sekunder oranye (admin) */
+  --accent2-soft: rgba(212, 114, 74, 0.14);
+  --sidebar: #0f172a;         /* latar sidebar admin (slate gelap) — hanya admin */
+}
+
+/* Scope palet khusus admin (PERSIS seperti super_admin asli) */
+body.tema-admin {
+  --bg: #f7fcf9;
+  --text: #0f172a;
+  --accent: #0d9669;
+  --accent-soft: rgba(13, 150, 105, 0.14);
+}
+
+/* ---------- Base ---------- */
+* { font-family: 'Nunito', sans-serif; box-sizing: border-box; }
+body { margin: 0; }
+
+/* Logo: jaga aspect ratio, background transparan */
+.logo-img { height: 40px; width: auto; object-fit: contain; display: block; }
+.logo-img-sm { height: 32px; width: auto; object-fit: contain; display: block; }
+
+/* ---------- Sidebar (user / petugas) ---------- */
+.sidebar-link { transition: all 0.2s ease; }
+.sidebar-link:hover { background: rgba(255, 255, 255, 0.15); }
+.sidebar-link.active {
+  background: rgba(255, 255, 255, 0.2);
+  border-right: 3px solid var(--sidebar-active);
+  color: #fff;
+}
+
+/* ---------- Section (tab / halaman dalam satu page) ---------- */
+.section { display: none; }
+.section.active { display: block; animation: fade 0.3s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ---------- Badge ---------- */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 0.2rem 0.6rem; border-radius: 9999px;
+  font-size: 0.7rem; font-weight: 700;
+}
+
+/* ---------- Card ---------- */
+.card {
+  background: white; border-radius: 0.8rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); padding: 1rem;
+}
+
+/* ---------- Tombol ---------- */
+.btn {
+  padding: 0.5rem 1rem; border-radius: 0.5rem;
+  font-weight: 700; transition: 0.2s; border: none; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 0.4rem; justify-content: center;
+}
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { background: var(--accent-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25); }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.btn-secondary { background: #e2e8e0; color: #374151; }
+.btn-secondary:hover { background: #d1d5db; }
+.btn-success { background: #16a34a; color: white; }
+.btn-success:hover { background: #15803d; }
+.btn-warning { background: #f59e0b; color: #1f2937; }
+.btn-warning:hover { background: #d97706; color: #fff; }
+.btn-danger { background: #ef4444; color: white; }
+.btn-danger:hover { background: #dc2626; }
+
+/* Varian admin (btn-accent / btn-ghost) */
+.btn-accent {
+  background: var(--accent); color: #fff; font-weight: 800; font-size: 0.75rem;
+  padding: 0.5rem 1rem; border-radius: 0.6rem;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  cursor: pointer; transition: background 0.15s ease; border: none;
+}
+.btn-accent:hover { background: #0b7d58; }
+.btn-ghost {
+  background: #f1f5f4; color: #475569; font-weight: 800; font-size: 0.75rem;
+  padding: 0.5rem 0.9rem; border-radius: 0.6rem; cursor: pointer;
+  border: none; transition: background 0.15s ease;
+}
+.btn-ghost:hover { background: #e2e8e6; }
+
+/* ---------- Form ---------- */
+.input-field {
+  width: 100%; padding: 0.6rem 0.8rem; border-radius: 0.5rem;
+  border: 1px solid #d1d5db; outline: none; transition: 0.2s;
+  background: #fff; color: var(--text); font-size: 0.95rem;
+}
+.input-field:focus { border-color: #0d9488; box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15); }
+.form-label { display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 0.3rem; color: #374151; }
+/* Wrapper input sandi + tombol mata (lihat/sembunyikan kata sandi) */
+.password-wrap { position: relative; }
+.password-wrap .input-field { padding-right: 2.8rem; }
+.toggle-pass {
+  position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer; padding: 0.3rem;
+  color: #94a3b8; display: flex; align-items: center; justify-content: center;
+  border-radius: 0.35rem; transition: color 0.15s;
+}
+.toggle-pass:hover { color: var(--accent); background: rgba(13, 148, 136, 0.08); }
+.toggle-pass svg { width: 1.15rem; height: 1.15rem; }
+
+/* ---------- Tabel ---------- */
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+th { background: #f0fdfa; text-align: left; padding: 0.75rem; font-weight: 800; color: #134e4a; }
+td { padding: 0.75rem; border-bottom: 1px solid #e5e7eb; }
+tr:hover { background: #f9fafb; }
+
+/* ---------- Tombol ikon aksi (pensil / sampah) ---------- */
+.icon-btn {
+  width: 32px; height: 32px; border-radius: 0.5rem; border: none;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  transition: 0.2s; margin-right: 4px;
+}
+.icon-btn:hover { transform: scale(1.1); }
+.icon-edit { background: #dbeafe; color: #2455FF; }
+.icon-edit:hover { background: #bfdbfe; }
+.icon-delete { background: #fee2e2; color: #dc2626; }
+.icon-delete:hover { background: #fecaca; }
+
+/* ---------- Khusus halaman login ---------- */
+.card-login {
+  background: white; border-radius: 1rem;
+  box-shadow: 0 10px 40px rgba(13, 148, 136, 0.12);
+  padding: 2rem; width: 100%; max-width: 420px;
+}
+.tab-btn {
+  padding: 0.6rem 1.2rem; font-weight: 700; border: none; background: transparent;
+  color: #94a3b8; border-bottom: 3px solid transparent; cursor: pointer; transition: 0.2s;
+}
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.link-text { color: var(--accent); font-weight: 700; cursor: pointer; transition: 0.15s; }
+.link-text:hover { color: var(--accent-dark); text-decoration: underline; }
+.info-note {
+  background: #f0fdfa; border-left: 3px solid var(--accent);
+  padding: 0.75rem; border-radius: 0 0.5rem 0.5rem 0;
+  font-size: 0.8rem; color: #134e4a;
+}
+.alert { padding: 0.75rem 1rem; border-radius: 0.5rem; margin-bottom: 1rem; font-size: 0.9rem; }
+.alert-success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+.alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+/* ---------- Khusus user.html: kartu pemilihan dokter ---------- */
+.specialist-card { border: 2px solid #e5e7eb; transition: 0.2s; cursor: pointer; border-radius: 0.6rem; padding: 0.75rem; }
+.specialist-card:hover, .specialist-card.selected { border-color: #0d9488; background: #f0fdfa; }
+
+/* ---------- Khusus admin.html ---------- */
+.menu-item {
+  display: flex; align-items: center; gap: 0.6rem; padding: 0.65rem 1rem;
+  border-radius: 0.6rem; color: #94a3b8; font-size: 0.8rem; font-weight: 700;
+  cursor: pointer; transition: all 0.15s ease; border-left: 3px solid transparent;
+}
+.menu-item:hover { background: rgba(255, 255, 255, 0.06); color: #e2e8f0; }
+.menu-item.active { background: rgba(13, 150, 109, 0.18); color: #34d399; border-left-color: #34d399; }
+.menu-item svg { flex-shrink: 0; }
+.stat-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 1rem;
+  padding: 1.1rem; transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.stat-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08); }
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: 1rem; padding: 1.25rem; }
+.bar-track { background: #eef2f0; border-radius: 9999px; height: 0.65rem; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 9999px; }
+.icon-tile { width: 2.4rem; height: 2.4rem; border-radius: 0.7rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.fade-in { animation: fadeIn 0.25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.dot-pulse { animation: pulse 1.8s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.admin-section.hidden { display: none; }
+
+/* ===== Halaman Training & Evaluasi Model (desain baru) ===== */
+.split-bar { display:flex; align-items:center; justify-content:flex-end; padding-right:.55rem; min-width:28px; }
+.split-pct { font-size:10px; font-weight:800; color:#fff; line-height:1; white-space:nowrap; }
+
+.cm-table { width:100%; border-collapse:collapse; font-size:.75rem; }
+.cm-table th { background:transparent; text-align:center; padding:.45rem .35rem; font-size:.66rem; font-weight:800; letter-spacing:.04em; border-bottom:1px solid #f1f5f9; color:#94a3b8; }
+.cm-table td { padding:.6rem .35rem; text-align:center; border-bottom:1px solid #f1f5f9; font-weight:800; color:#64748b; }
+.cm-head-t { color:#dc2626 !important; }
+.cm-head-s { color:#d97706 !important; }
+.cm-head-r { color:#059669 !important; }
+.cm-row-label { text-align:left !important; }
+.cm-table td.cm-row-t { color:#b91c1c; }
+.cm-table td.cm-row-s { color:#b45309; }
+.cm-table td.cm-row-r { color:#15803d; }
+.cm-diag-t { background:#fee2e2; color:#b91c1c; border-radius:.5rem; }
+.cm-diag-s { background:#fef3c7; color:#b45309; border-radius:.5rem; }
+.cm-diag-r { background:#dcfce7; color:#15803d; border-radius:.5rem; }
+
+.cm-pill { padding:.55rem .8rem; border-radius:.6rem; font-size:.72rem; font-weight:800; }
+.cm-pill-akurasi { background:#dcfce7; color:#15803d; }
+.cm-pill-error   { background:#dbeafe; color:#1d4ed8; }
+
+.model-status-strip {
+  margin-top:1.1rem; background:#ecfdf5; border:1px solid #d1fae5; color:#047857;
+  border-radius:.65rem; padding:.7rem .9rem; font-size:.75rem; font-weight:700;
+  display:flex; align-items:center; gap:.55rem;
+}
+.model-status-strip b { font-weight:800; }
+
+/* ---------- Modal overlay (konfirmasi & modal form) ---------- */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 90; padding: 1rem;
+}
+.modal-overlay.hidden { display: none; }
+.modal-box {
+  background: white; border-radius: 1rem; padding: 1.5rem;
+  width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+/* ---------- Toast notifikasi (pojok kanan bawah) ---------- */
+#toast-container {
+  position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 100;
+  display: flex; flex-direction: column; gap: 0.5rem; max-width: 340px;
+}
+.toast {
+  padding: 0.8rem 1rem; border-radius: 0.6rem; color: #fff; font-weight: 700;
+  font-size: 0.85rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  animation: toastMasuk 0.25s ease; display: flex; align-items: center; gap: 0.5rem;
+}
+.toast-success { background: #16a34a; }
+.toast-error { background: #dc2626; }
+.toast-info { background: var(--accent); }
+.toast-warning { background: #d97706; }
+@keyframes toastMasuk { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+/* ---------- Spinner loading ---------- */
+.spinner {
+  display: inline-block; width: 1rem; height: 1rem;
+  border: 2px solid rgba(255, 255, 255, 0.4); border-top-color: #fff;
+  border-radius: 50%; animation: putar 0.7s linear infinite; vertical-align: middle;
+}
+@keyframes putar { to { transform: rotate(360deg); } }
+
+/* ---------- Scrollbar ---------- */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
